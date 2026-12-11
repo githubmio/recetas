@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi Recetario</title>
+  <meta name="description" content="Mi recetario personal: recetas, vídeos y webs de cocina.">
+  <meta name="theme-color" content="#B5482F">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Recetario">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon-192.png" alt="" class="brand-icon"><span>Mi Recetario</span></div>
+    <span id="version-badge" class="version-badge" title="Versión de la app">v…</span>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Secciones">
+    <a href="#/recetas" data-tab="recetas"><span class="ico">📖</span><span>Recetas</span></a>
+    <a href="#/videos" data-tab="videos"><span class="ico">▶️</span><span>Vídeos</span></a>
+    <a href="#/webs" data-tab="webs"><span class="ico">🔎</span><span>Webs</span></a>
+    <a href="#/ajustes" data-tab="ajustes"><span class="ico">⚙️</span><span>Más</span></a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="viewer" class="viewer" hidden>
+    <button class="viewer-close" aria-label="Cerrar">✕</button>
+    <div class="viewer-scroll"><img alt="Receta original"></div>
+    <p class="viewer-hint">Toca la imagen para ampliar</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

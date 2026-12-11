@@ -1,0 +1,1096 @@
+{
+ "recipes": [
+  {
+   "id": "arroz-langostinos-dulces",
+   "title": "Arroz con langostinos dulces (Kung Pao)",
+   "cat": "Arroces y pasta",
+   "ingredients": [
+    "1/4 taza de salsa de soja",
+    "1 cucharadita de aceite de sésamo",
+    "1 cucharadita de sirope de arce",
+    "1/4 cucharadita de hojuelas de pimiento rojo",
+    "1 cucharadita de maicena",
+    "1 cucharada de agua",
+    "Camarones grandes pelados",
+    "Sal",
+    "Pimienta negra",
+    "Pimiento rojo",
+    "Pimiento amarillo",
+    "3 dientes de ajo",
+    "Cebollas (cebolleta)",
+    "Cacahuetes",
+    "Arroz cocido"
+   ],
+   "steps": [
+    "En un recipiente, combina la salsa de soja, el aceite de sésamo, el sirope de arce, la sriracha, las hojuelas de pimiento rojo, la maicena y el agua. Bate bien y reserva.",
+    "Pela y desvena los camarones; sazona con un poco de sal y pimienta.",
+    "Corta el pimiento en trozos gruesos y pica el ajo.",
+    "Calienta el aceite en una sartén antiadherente a fuego medio-alto.",
+    "Añade el ajo y saltea hasta que esté fragante.",
+    "Agrega los pimientos y cocina hasta que estén dorados y ligeramente suaves.",
+    "Agrega los camarones y cocina removiendo hasta que estén rosados y opacos, unos 2 minutos.",
+    "Añade la salsa preparada con los cacahuetes y cocina 2-3 minutos más, hasta que la salsa espese y burbujee.",
+    "Sirve los camarones Kung Pao con un poco de arroz cocido.",
+    "Adorna con rodajas de cebolla verde y sirve caliente."
+   ],
+   "source": "https://www.instagram.com/p/Cc0naeCMOtA/",
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍤",
+   "photo": "img/fotos/arroz-langostinos-dulces.jpg",
+   "pages": [
+    "img/paginas/arroz-langostinos-dulces-1.jpg"
+   ]
+  },
+  {
+   "id": "arroz-tres-delicias",
+   "title": "Arroz tres delicias",
+   "cat": "Arroces y pasta",
+   "serves": "4 personas",
+   "ingredients": [
+    "400 g de arroz jazmín (o basmati)",
+    "560 ml de agua",
+    "150 g de jamón cocido en una loncha gruesa",
+    "100 g de guisantes en conserva",
+    "2 zanahorias",
+    "2 huevos L o 3 M",
+    "4-5 cucharadas de salsa de soja",
+    "Aceite de semillas o de girasol y sal"
+   ],
+   "steps": [
+    "Truco: cuece el arroz el día anterior o al menos unas horas antes, para que el grano quede cocido pero suelto y seco.",
+    "Lava el arroz: ponlo en una olla, cúbrelo de agua, remueve y escurre. Repite otra vez.",
+    "Echa el agua indicada, tapa la olla y pon a fuego medio-alto. Desde que hierva cuenta 6 minutos; luego baja el fuego a suave y cocina 6 minutos más, sin destapar en ningún momento.",
+    "Apaga el fuego y deja reposar tapado entre 30 minutos y 1 hora. Sepáralo un poco con una espátula o con las manos y déjalo reposar al menos otra hora (idealmente desde el día anterior).",
+    "Pela las zanahorias y cuécelas unos 10 minutos en agua hirviendo (o 2-3 minutos al microondas, tapadas). Que no queden crujientes pero tampoco deshechas. Córtalas en taquitos.",
+    "Corta la loncha de jamón en tiras y después en cuadraditos.",
+    "Bate los huevos. Calienta un poco de aceite en un wok a fuego medio-alto, echa los huevos y remuévelos 1-2 minutos (con palillos o paleta, nunca metal si es antiadherente) hasta que cuajen en trocitos.",
+    "Añade un poco más de aceite, sube el fuego a alto y echa el arroz. Remueve todo junto un par de minutos para que los granos queden despegados.",
+    "Añade la zanahoria, los guisantes escurridos, el jamón y la salsa de soja, y saltea 3 minutos más.",
+    "Prueba y añade más soja si hace falta (el arroz se cuece sin sal a propósito)."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍚",
+   "photo": "img/fotos/arroz-tres-delicias.jpg",
+   "pages": [
+    "img/paginas/arroz-tres-delicias-1.jpg",
+    "img/paginas/arroz-tres-delicias-2.jpg"
+   ]
+  },
+  {
+   "id": "huevos-dolo-de-sar",
+   "title": "Huevos rellenos estilo Dolo de Sar",
+   "cat": "Entrantes",
+   "ingredients": [
+    "Huevos",
+    "Aceite",
+    "Harina",
+    "Leche",
+    "Bonito",
+    "Atún",
+    "Pan rallado"
+   ],
+   "steps": [
+    "Cuece los huevos y espera a que se enfríen.",
+    "Haz una bechamel: calienta aceite y harina y cuece 2 o 3 minutos. Luego echa leche y remueve hasta que espese.",
+    "Mezcla la bechamel con el bonito, las yemas y el atún.",
+    "Rellena las mitades de clara con la mezcla y pásalas por pan rallado.",
+    "Ponlas boca abajo en la sartén y fríe un poco."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🥚",
+   "pages": [
+    "img/paginas/huevos-dolo-de-sar-1.jpg"
+   ]
+  },
+  {
+   "id": "merluza-salsa-verde",
+   "title": "Merluza en salsa verde",
+   "cat": "Pescados",
+   "ingredients": [
+    "8 rodajas de merluza",
+    "500 g de almejas",
+    "100 g de guisantes",
+    "250 ml de caldo de pescado",
+    "1 vasito de vino blanco",
+    "8 dientes de ajo",
+    "Perejil picado",
+    "2 cucharadas de harina",
+    "Aceite de oliva y sal"
+   ],
+   "steps": [
+    "Pica los ajos muy finitos y sofríelos en una cazuela con aceite de oliva.",
+    "Incorpora la harina y mézclala con los ajos y el aceite. Añade el vino y el caldo de pescado.",
+    "Antes de que hierva, echa las rodajas de merluza con una pizca de sal, los guisantes y el perejil picado.",
+    "Cocina 3 minutos y da la vuelta a las rodajas.",
+    "Incorpora las almejas y menea la cazuela para que ligue todo. Cuando se abran las almejas, retira del fuego y sirve."
+   ],
+   "tips": "Para que las almejas no se pongan duras, ve sacándolas de la cazuela a medida que se abran e incorpóralas al servir.",
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🐟",
+   "photo": "img/fotos/merluza-salsa-verde.jpg",
+   "pages": [
+    "img/paginas/merluza-salsa-verde-1.jpg",
+    "img/paginas/merluza-salsa-verde-2.jpg"
+   ]
+  },
+  {
+   "id": "pasta-toscana",
+   "title": "Pasta a la toscana",
+   "cat": "Arroces y pasta",
+   "ingredients": [
+    "200 g de espaguetis",
+    "Ajo",
+    "150 g de tomates cherry",
+    "100 g de albahaca o espinacas",
+    "150 ml de nata para cocinar",
+    "30 g de queso para rallar",
+    "Pimienta negra",
+    "Aceite y sal"
+   ],
+   "steps": [
+    "Pon abundante agua a hervir y echa sal cuando hierva.",
+    "Cuece 200 g de espaguetis durante 7 minutos. Reserva una taza del agua de cocción.",
+    "En una sartén con un poco de aceite caliente, fríe el ajo 2 minutos.",
+    "Añade 150 g de tomates cherry cortados por la mitad, sube el fuego y sofríe 2 minutos.",
+    "Añade la albahaca o espinacas, remueve y cocina 2 minutos más.",
+    "Añade la nata y el queso rallado e integra a fuego suave.",
+    "Echa pimienta negra, después la pasta y la taza de agua de cocción. Integra todo a fuego lento."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍝",
+   "pages": [
+    "img/paginas/pasta-toscana-1.jpg"
+   ]
+  },
+  {
+   "id": "pasta-ajillo",
+   "title": "Pasta al ajillo",
+   "cat": "Arroces y pasta",
+   "ingredients": [
+    "300 g de espaguetis",
+    "6 dientes de ajo",
+    "1 guindilla de cayena",
+    "Aceite de oliva virgen extra",
+    "Queso parmesano",
+    "Orégano seco (opcional)",
+    "Sal y pimienta al gusto"
+   ],
+   "steps": [
+    "En una olla grande con abundante agua y un poco de sal, cuece los espaguetis a fuego medio 8 minutos o hasta que estén al dente. Escurre y reserva.",
+    "Pela y filetea los dientes de ajo.",
+    "En una sartén con el aceite de oliva, fríe el ajo y la guindilla muy lentamente, cuidando que no se doren demasiado.",
+    "Vierte la pasta en la sartén con el ajo y la guindilla y mezcla suavemente hasta integrar bien.",
+    "Cocina a fuego bajo durante dos minutos para que los espaguetis se impregnen de los aromas.",
+    "Agrega un poco de pimienta y orégano.",
+    "Sirve bien caliente con un generoso aporte de queso parmesano."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🍝",
+   "photo": "img/fotos/pasta-ajillo.jpg",
+   "pages": [
+    "img/paginas/pasta-ajillo-1.jpg",
+    "img/paginas/pasta-ajillo-2.jpg"
+   ]
+  },
+  {
+   "id": "pollo-curry",
+   "title": "Pollo al curry",
+   "cat": "Carnes",
+   "ingredients": [
+    "Pechugas de pollo",
+    "Ajo",
+    "Cebolla",
+    "Especias: curry, pimienta negra, comino, jengibre, cúrcuma, canela",
+    "200 g de tomate triturado",
+    "100 ml de nata líquida para cocinar",
+    "Perejil",
+    "Aceite y sal"
+   ],
+   "steps": [
+    "Fríe las pechugas de pollo cortadas y apártalas.",
+    "Aparte, fríe el ajo unos 2 minutos y luego la cebolla en cuadrados. Echa sal y pimienta negra y fríe unos 10 minutos.",
+    "Echa por encima la cúrcuma (una cucharadita), el comino, el jengibre y la canela. Mezcla solo unos 15 segundos.",
+    "Añade 200 g de tomate triturado y cocina 10 minutos más a fuego suave.",
+    "Añade 100 ml de nata para cocinar, junta con el pollo y cocina todo unos 15 minutos más."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍛",
+   "pages": [
+    "img/paginas/pollo-curry-1.jpg"
+   ]
+  },
+  {
+   "id": "pollo-teriyaki",
+   "title": "Pollo en salsa teriyaki con verduras",
+   "cat": "Carnes",
+   "ingredients": [
+    "2 pechugas de pollo troceadas",
+    "1 cebolla en juliana",
+    "2 zanahorias en rodajas finas",
+    "10-12 espárragos troceados",
+    "8 champiñones portobello laminados",
+    "Un puñado de anacardos crudos",
+    "Aceite de oliva virgen extra",
+    "Salsa teriyaki: 5 cucharadas de salsa de soja",
+    "1 cucharadita de maicena",
+    "1 cucharadita de tomate frito",
+    "1 cucharadita de ajo en polvo",
+    "1 chorrito de miel"
+   ],
+   "steps": [
+    "En un bol, marina el pollo con la salsa teriyaki y reserva.",
+    "En un wok o sartén con un poco de aceite, saltea todas las verduras a fuego alto. Reserva.",
+    "En la misma sartén saltea el pollo marinado hasta dorarlo bien: sellado por fuera y jugoso por dentro.",
+    "Incorpora de nuevo las verduras, los anacardos y un chorrito de salsa de soja. Saltea todo y deja cocinar unos minutos hasta que la salsa reduzca y espese."
+   ],
+   "tips": "Batch cooking: aguanta 3 días en un envase hermético. Apto para congelar.",
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🥢",
+   "photo": "img/fotos/pollo-teriyaki.jpg",
+   "pages": [
+    "img/paginas/pollo-teriyaki-1.jpg"
+   ]
+  },
+  {
+   "id": "setas-ajillo",
+   "title": "Setas al ajillo",
+   "cat": "Verduras",
+   "ingredients": [
+    "1 kg de setas",
+    "2 dientes de ajo",
+    "1 vaso de vino blanco",
+    "Perejil",
+    "1 cebolla picada",
+    "Aceite de oliva",
+    "Pimienta",
+    "Sal"
+   ],
+   "steps": [
+    "Limpia bien las setas, mejor con un pequeño cepillo que bajo el grifo, para quitar toda la tierra.",
+    "Pica los ajos y la cebolla. Sofríe el ajo en la sartén con aceite de oliva (solo unos segundos) y añade la cebolla bien picada.",
+    "Con el sofrito hecho, añade las setas y el vino blanco para que se vaya evaporando. Cuando se haya consumido todo el jugo, estarán listas.",
+    "Decora con perejil picado. Buen acompañamiento para una pechuga de pollo rellena."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🍄",
+   "photo": "img/fotos/setas-ajillo.jpg",
+   "pages": [
+    "img/paginas/setas-ajillo-1.jpg",
+    "img/paginas/setas-ajillo-2.jpg"
+   ]
+  },
+  {
+   "id": "tallarines-gambas",
+   "title": "Tallarines chinos con gambas",
+   "cat": "Arroces y pasta",
+   "serves": "4 personas",
+   "ingredients": [
+    "300 g de tallarines o noodles",
+    "100 g de gambas (congeladas)",
+    "1 diente de ajo",
+    "1 cebolla dulce",
+    "1/2 col blanca",
+    "1 pimiento verde",
+    "1/2 pimiento rojo",
+    "Salsa de soja o teriyaki",
+    "Almendras o cacahuetes"
+   ],
+   "steps": [
+    "Corta la verdura en juliana (bastones finos).",
+    "Calienta una sartén con aceite a fuego fuerte y añade el ajo picado y las gambas descongeladas.",
+    "Aparta las gambas y añade la verdura; dórala con movimientos de muñeca hasta que quede crujiente y dorada.",
+    "Añade la salsa de soja o la teriyaki.",
+    "Integra todo y, mientras, cuece la pasta (tallarines).",
+    "Añade los tallarines cocidos a las verduras y mezcla con palillos o con una paleta.",
+    "Presenta con almendras o cacahuetes picados."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🍜",
+   "photo": "img/fotos/tallarines-gambas.jpg",
+   "pages": [
+    "img/paginas/tallarines-gambas-1.jpg"
+   ]
+  },
+  {
+   "id": "tostada-aguacate",
+   "title": "Tostada de aguacate",
+   "cat": "Desayunos",
+   "serves": "2 porciones",
+   "time": "10 min",
+   "ingredients": [
+    "1 aguacate",
+    "1/2 cebolla picada",
+    "Orégano fresco",
+    "1 cucharada de aceite de oliva",
+    "Sal del Himalaya",
+    "1 pizca de pimienta",
+    "El zumo de media lima",
+    "Vinagre balsámico",
+    "1 pizca de chili",
+    "6 tomates cherry",
+    "2 rebanadas de pan"
+   ],
+   "steps": [
+    "Precalienta el horno a 200 °C y tuesta el pan unos 5 minutos.",
+    "Mezcla en el procesador el aguacate, el aceite de oliva, la sal, la pimienta y el zumo de media lima.",
+    "En un bol, mézclalo todo con la cebolla.",
+    "Pon la mezcla encima de la tostada y añade el vinagre balsámico, el orégano, el chili y los tomates cherry."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🥑",
+   "photo": "img/fotos/tostada-aguacate.jpg",
+   "pages": [
+    "img/paginas/tostada-aguacate-1.jpg",
+    "img/paginas/tostada-aguacate-2.jpg"
+   ]
+  },
+  {
+   "id": "espaguetis-pesto",
+   "title": "Espaguetis al pesto",
+   "cat": "Arroces y pasta",
+   "serves": "4 personas (para 2, la mitad)",
+   "ingredients": [
+    "400 g de espaguetis",
+    "150 g de hojas de albahaca (sin tallo, que amarga)",
+    "300 g de queso parmesano",
+    "2 dientes de ajo",
+    "100 g de piñones",
+    "200 ml de aceite de oliva",
+    "Sal"
+   ],
+   "steps": [
+    "Cuece los espaguetis en abundante agua hirviendo con un puñado de sal, removiendo a menudo sobre todo al principio para que no se peguen.",
+    "Mientras, prepara el pesto: en un vaso batidor pon la albahaca, el parmesano (u otro queso curado), los ajos, los piñones (o nueces o almendras) y el aceite. Bate con la batidora de mano hasta tener una salsa verde y densa.",
+    "Pon la salsa en un bol grande. Cuando la pasta esté al dente (unos 10 minutos), reserva dos cucharones del agua de cocción (unos 100 ml) y escurre.",
+    "Pon los espaguetis en el bol con el pesto, añade el agua de cocción y mezcla con un tenedor un par de minutos para que absorban bien la salsa."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🌿",
+   "photo": "img/fotos/espaguetis-pesto.jpg",
+   "pages": [
+    "img/paginas/espaguetis-pesto-1.jpg",
+    "img/paginas/espaguetis-pesto-2.jpg"
+   ]
+  },
+  {
+   "id": "fajitas-pollo",
+   "title": "Fajitas de pollo",
+   "cat": "Carnes",
+   "serves": "4 fajitas (nota: cantidad para 3)",
+   "ingredients": [
+    "2 pimientos rojos o verdes",
+    "1 cebolla mediana",
+    "2 pechugas de pollo sin piel y deshuesadas",
+    "1 cucharadita de pimentón",
+    "1 pizca de comino molido",
+    "2 limas (o limones)",
+    "Sal y pimienta",
+    "Aceite de oliva",
+    "4 tortillas de trigo",
+    "Pico de gallo: 15 tomates cherry",
+    "Cilantro fresco (o perejil)",
+    "1 lima (o limón)",
+    "Sal, pimienta y aceite de oliva"
+   ],
+   "steps": [
+    "Corta las pechugas, la cebolla y el pimiento en tiras del mismo tamaño y ponlos en un bol. Añade el comino, el pimentón, el zumo de media lima, un chorro de aceite, sal y pimienta. Mezcla y deja marinar mientras preparas el resto.",
+    "Pico de gallo: corta los tomates cherry en trocitos y pica el cilantro. En un bol, mezcla los tomates con el zumo de lima, sal, pimienta y un chorro de aceite. Añade el cilantro y remueve (se puede añadir un poco de guindilla).",
+    "Calienta una sartén (mejor grill) con un poquito de aceite. Pon las tiras de pollo, pimiento y cebolla unos 8 minutos, moviendo de vez en cuando para que no se quemen.",
+    "Sirve en las tortillas con el pico de gallo. Se puede acompañar de guacamole."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🌯",
+   "photo": "img/fotos/fajitas-pollo.jpg",
+   "pages": [
+    "img/paginas/fajitas-pollo-1.jpg",
+    "img/paginas/fajitas-pollo-2.jpg"
+   ]
+  },
+  {
+   "id": "guacamole",
+   "title": "Guacamole",
+   "cat": "Salsas y entrantes",
+   "ingredients": [
+    "2 aguacates",
+    "1 lima",
+    "1/2 cebolleta morada",
+    "Cilantro (un puñado)",
+    "Jalapeños en lata",
+    "Sal"
+   ],
+   "steps": [
+    "Vacía los aguacates y aplástalos con un tenedor con el zumo de lima.",
+    "Corta muy finita la media cebolleta y añádela.",
+    "Lava, seca bien y pica el cilantro, y añádelo.",
+    "Abre el jalapeño, quítale las semillas, sécalo bien, pícalo muy pequeñito y añádelo.",
+    "Ponle unos gramitos de sal y mezcla todo, sin machacar."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🥑",
+   "photo": "img/fotos/guacamole.jpg",
+   "pages": [
+    "img/paginas/guacamole-1.jpg"
+   ]
+  },
+  {
+   "id": "pizza-napolitana",
+   "title": "Pizza napolitana",
+   "cat": "Masas y pizzas",
+   "serves": "4 pizzas individuales",
+   "time": "38 min + reposos",
+   "ingredients": [
+    "Masa: 500 g de harina 00 (o de media fuerza, 11,5-13,5 % proteína)",
+    "2 g de levadura fresca prensada",
+    "350 ml de agua a temperatura ambiente",
+    "20 g de aceite de oliva virgen extra",
+    "10 g de sal",
+    "Cobertura: 300 g de passata de tomate (o salsa Barilla Arrabbiata)",
+    "2 cucharadas de aceite de oliva virgen extra",
+    "Sal al gusto",
+    "1 cucharadita de orégano seco",
+    "250 g de mozzarella fresca (2 bolas)",
+    "Un ramillete de albahaca fresca"
+   ],
+   "steps": [
+    "¡OJO! Prepara la masa el día antes.",
+    "Pesa todos los ingredientes antes de empezar. Disuelve la levadura en la mitad del agua.",
+    "En la amasadora pon la harina y el agua con la levadura. Amasa a velocidad media añadiendo el resto del agua y la sal.",
+    "Añade el aceite poco a poco, en hilo, mientras sigue amasando.",
+    "Vuelca la masa en la mesa enharinada, tápala y deja reposar media hora.",
+    "Trabaja la masa con las manos, plegándola sobre sí misma hasta formar una bola lisa.",
+    "Ponla en un bol engrasado y enharinado, tapa con film y deja reposar unas 8 horas.",
+    "Divide la masa en 4 bolas iguales y estíralas con las manos sobre la mesa enharinada.",
+    "Pasa las bases a una bandeja con papel de horno, tápalas con un paño y deja reposar 1 hora.",
+    "Mientras, enciende el horno a 250-300 °C (al máximo). Si tienes piedra de pizza, ponla abajo desde ya.",
+    "Saca la mozzarella, apriétala y déjala en un colador para que suelte el líquido.",
+    "Mezcla el tomate con el aceite, el orégano y la sal. Extiéndelo sobre las bases dejando un borde generoso sin nada.",
+    "Hornea en la parte inferior unos 10 minutos. Saca, reparte la mozzarella en rodajas y hornea 7-8 minutos más hasta que se funda.",
+    "Saca y reparte las hojas de albahaca por encima."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🍕",
+   "photo": "img/fotos/pizza-napolitana.jpg",
+   "pages": [
+    "img/paginas/pizza-napolitana-1.jpg",
+    "img/paginas/pizza-napolitana-2.jpg"
+   ]
+  },
+  {
+   "id": "salsa-brava",
+   "title": "Salsa brava original",
+   "cat": "Salsas y entrantes",
+   "ingredients": [
+    "1 cebolla",
+    "1 diente de ajo",
+    "2 tomates naturales",
+    "1/2 cayena",
+    "1 cucharadita de pimentón picante/dulce",
+    "1 cucharadita de colorante",
+    "1 cucharadita de azúcar",
+    "1 chorro de vinagre",
+    "Aceite",
+    "Sal"
+   ],
+   "steps": [
+    "Pocha la cebolla en trozos grandes y el ajo en el aceite a fuego muy lento, sin que se quemen.",
+    "Incorpora la cayena y seguidamente el colorante, el pimentón dulce y el picante (la cantidad según os guste el picante).",
+    "Añade el tomate natural triturado, sazona, pon un poco de azúcar y deja cocinar unos 10 minutos.",
+    "Con el tomate frito, echa el chorrito de vinagre, pasa por la batidora y listo."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🌶️",
+   "pages": [
+    "img/paginas/salsa-brava-1.jpg"
+   ]
+  },
+  {
+   "id": "ideas-tostadas",
+   "title": "Ideas de tostadas (carta de cafetería)",
+   "cat": "Desayunos",
+   "ingredients": [
+    "Aguacate con fresas y pipas",
+    "Crema de cacahuete, plátano, arándanos y canela",
+    "Queso fresco, tomate y huevo poché",
+    "Crema de tofu, aguacate y tomate cherry a la plancha",
+    "Queso brie, nueces y miel (pan de trigo)",
+    "Paisana: queso crema, aguacate y jamón asado (pan de trigo)",
+    "Hummus: pan de mezcla, hummus, pimentón dulce, huevo poché, canónigos y tomate cherry",
+    "Paté de atún con huevo revuelto",
+    "Aguacate",
+    "Aguacate con jamón serrano",
+    "Aguacate con pavo",
+    "Nutella con fruta"
+   ],
+   "steps": [],
+   "tips": "Combinaciones apuntadas de la carta de una cafetería, para inspirarse.",
+   "fav": false,
+   "kind": "ideas",
+   "emoji": "🍞",
+   "pages": [
+    "img/paginas/ideas-tostadas-1.jpg",
+    "img/paginas/ideas-tostadas-2.jpg"
+   ]
+  },
+  {
+   "id": "ideas-bowls",
+   "title": "Ideas de bowls de desayuno",
+   "cat": "Desayunos",
+   "ingredients": [
+    "Kéfir con chía: kéfir, arándanos, frambuesa, fresa, muesli de quinoa y chía con chocolate negro y sirope de chocolate",
+    "Yogur con fruta de temporada",
+    "Fruta natural",
+    "Smoothie bowl: leche de avena, grosella y arándano, decorado con muesli con chocolate, coco rallado y frutos rojos",
+    "Blue smoothie bowl: coco, plátano y espirulina azul, decorado con coco, chía y plátano",
+    "Açaí bowl: açaí y plátano con muesli y chocolate",
+    "Breakfast bowl: avena sin gluten, fresa, arándano, plátano y yogur, con coco rallado",
+    "Porridge de avena con nueces y fruta de temporada"
+   ],
+   "steps": [],
+   "tips": "Combinaciones apuntadas de la carta de una cafetería, para inspirarse.",
+   "fav": false,
+   "kind": "ideas",
+   "emoji": "🥣",
+   "pages": [
+    "img/paginas/ideas-bowls-1.jpg"
+   ]
+  },
+  {
+   "id": "ideas-brunch",
+   "title": "Ideas de brunch",
+   "cat": "Desayunos",
+   "ingredients": [
+    "Justificado: smoothie multivitaminas, mini pancakes, bacon y huevos revueltos con queso y pimienta",
+    "Eco centeno: smoothie, tostadas de pan de centeno con crema de queso, pavo, rúcula y semillas de chía",
+    "Espelta: smoothie antioxidante, tortitas de espelta y miel con sirope de arce",
+    "Sándwich: zumo de naranja y sándwich de jamón, queso y huevo a la plancha",
+    "Extra de fruta: zumo de naranja, bowl de fruta de temporada y cruasán a la plancha con mantequilla y mermelada",
+    "De yogur: smoothie verde, bowl de yogur con muesli y fruta, tostadas con AOVE y tomate rallado",
+    "Salado: bocadillo en torta de aceite con mozzarella, bresaola, tomate, rúcula y parmesano",
+    "Completo de avena: porridge con fruta, frutos secos y chía, smoothie y tostadas con aguacate",
+    "Eco trigo: smoothie multivitaminas, tostadas con AOVE, tomate rallado y jamón"
+   ],
+   "steps": [],
+   "tips": "Panes: espelta, cantábrico, trigo, centeno, pasas y nueces o sin gluten. Leches: soja, avena o vaca.",
+   "fav": false,
+   "kind": "ideas",
+   "emoji": "☕",
+   "pages": [
+    "img/paginas/ideas-brunch-1.jpg",
+    "img/paginas/ideas-brunch-2.jpg"
+   ]
+  },
+  {
+   "id": "bica-pereira",
+   "title": "Bica de Pereira",
+   "cat": "Postres",
+   "ingredients": [
+    "6 huevos",
+    "450 g de azúcar",
+    "450 g de harina",
+    "1/2 litro de nata (35 % materia grasa)",
+    "1 sobre de levadura Royal"
+   ],
+   "steps": [
+    "Monta la nata.",
+    "Bate las claras a punto de nieve.",
+    "Mezcla con movimientos envolventes; la harina y la levadura siempre al final, y SOLO mezclar.",
+    "Hornea entre 30 y 45 minutos."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍰",
+   "pages": [
+    "img/paginas/bica-pereira-1.jpg"
+   ]
+  },
+  {
+   "id": "chulas",
+   "title": "Chulas",
+   "cat": "Postres",
+   "ingredients": [
+    "70 % de un vaso de agua",
+    "70 % de un vaso de leche",
+    "Un poco de sal",
+    "Harina tamizada (la que admita)",
+    "3 huevos"
+   ],
+   "steps": [
+    "Mezcla el agua, la leche y la sal.",
+    "Ve echando la harina tamizada, usando la batidora.",
+    "Echa la mezcla sobre los 3 huevos y bate.",
+    "Que la masa no quede muy suelta.",
+    "Mejor dejarla reposar hasta el día siguiente."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🥞",
+   "pages": [
+    "img/paginas/chulas-1.jpg"
+   ]
+  },
+  {
+   "id": "rosquillas-riojanas",
+   "title": "Rosquillas riojanas",
+   "cat": "Postres",
+   "ingredients": [
+    "2 huevos",
+    "200 g de azúcar",
+    "1 chupito de anís",
+    "El zumo de 2 limones",
+    "600 g de harina de repostería (aprox., puede ser un poco más)",
+    "4 cucharadas de aceite de oliva",
+    "2 pizcas de sal (generosas)",
+    "Aceite abundante para freír (oliva o girasol)",
+    "Azúcar para espolvorear"
+   ],
+   "steps": [
+    "En un bol bate las claras y añade el azúcar.",
+    "Después añade las yemas, el anís, el limón, el aceite y la sal, y revuelve bien.",
+    "Cuando esté todo bien mezclado, añade la harina poco a poco y amasa hasta que la pasta se despegue de los dedos. Si hace falta, añade más harina.",
+    "Fríelas poco tiempo en abundante aceite muy caliente.",
+    "Al irlas sacando a la fuente, espolvoréalas con un poco de azúcar."
+   ],
+   "tips": "Salen igual de ricas en aceite de oliva o de girasol. Compra harina de repostería, que ya viene con la levadura incorporada.",
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍩",
+   "pages": [
+    "img/paginas/rosquillas-riojanas-1.jpg",
+    "img/paginas/rosquillas-riojanas-2.jpg"
+   ]
+  },
+  {
+   "id": "roscos",
+   "title": "Roscos",
+   "cat": "Postres",
+   "ingredients": [
+    "Por cada huevo: 3 cucharadas de aceite",
+    "3 cucharadas de azúcar",
+    "3 cucharadas de aguardiente",
+    "Harina (la necesaria)",
+    "Ejemplo con 2 huevos: 6 de aceite, 6 de azúcar y 6 de aguardiente"
+   ],
+   "steps": [
+    "Mezcla los huevos con el aceite, el azúcar y el aguardiente (3 cucharadas de cada uno por huevo).",
+    "Añade harina calculando que la masa no quede muy dura.",
+    "Deja reposar 45 minutos y luego fríe."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍩",
+   "pages": [
+    "img/paginas/roscos-1.jpg"
+   ]
+  },
+  {
+   "id": "tarta-zanahoria",
+   "title": "Tarta de zanahoria (carrot cake)",
+   "cat": "Postres",
+   "ingredients": [
+    "500 g de zanahoria rallada",
+    "4 huevos a temperatura ambiente",
+    "400 g de azúcar blanco",
+    "280 g de harina de trigo",
+    "350 ml de aceite vegetal",
+    "1/2 cucharadita de extracto de vainilla",
+    "1/2 cucharada de bicarbonato de sodio",
+    "1/2 cucharadita de sal",
+    "1/2 cucharadita de canela en polvo",
+    "250 g de nueces picadas",
+    "Glaseado: muy poca mantequilla a temperatura ambiente",
+    "100 g de azúcar glas",
+    "1/2 cucharada de extracto de vainilla",
+    "80 g de queso crema tipo Philadelphia"
+   ],
+   "steps": [
+    "En un recipiente mezcla los huevos, el azúcar, el aceite, la vainilla, la sal y la canela hasta integrar bien (con varillas o batidora de mano).",
+    "Añade la harina con el bicarbonato y mezcla. Incorpora la zanahoria y las nueces e integra todo.",
+    "Vierte en un molde engrasado y hornea a 180 °C durante 1 hora.",
+    "Glaseado: bate la mantequilla hasta que esté suave y cremosa, añade la vainilla, luego poco a poco el azúcar glas sin dejar de batir y por último el queso crema. Bate hasta que quede muy cremoso y reserva en la nevera.",
+    "Saca la tarta, déjala enfriar a temperatura ambiente y cúbrela con el glaseado."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🥕",
+   "photo": "img/fotos/tarta-zanahoria.jpg",
+   "pages": [
+    "img/paginas/tarta-zanahoria-1.jpg"
+   ]
+  },
+  {
+   "id": "tarta-queso-vidalina",
+   "title": "Tarta de queso Vidalina",
+   "cat": "Postres",
+   "ingredients": [
+    "4 huevos",
+    "1 tarrina de nata para montar (250 g)",
+    "1 yogur natural",
+    "3 vasos de yogur de leche",
+    "1 vaso de yogur de harina",
+    "1 vaso de yogur de azúcar",
+    "Levadura en polvo",
+    "5 quesitos"
+   ],
+   "steps": [
+    "Tritura todos los ingredientes con la batidora.",
+    "Mete al horno a 180 °C."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🧀",
+   "pages": [
+    "img/paginas/tarta-queso-vidalina-1.jpg"
+   ]
+  },
+  {
+   "id": "caldo-cimos",
+   "title": "Caldo de cimos",
+   "cat": "Recetas antiguas",
+   "ingredients": [
+    "1 manojo (mada) de cimos (grelos)",
+    "3 puñados de habas (chichos)",
+    "Un trozo de carne",
+    "Chorizo",
+    "Patatas",
+    "Sal gorda"
+   ],
+   "steps": [
+    "Deja las habas a remojo el día antes.",
+    "En una pota ancha echa dos dedos de agua, las habas, el trozo de carne y el chorizo, y pon a hervir.",
+    "Cuando empiece a hervir, lava los cimos (corta las raíces y tira los que estén un poco mal).",
+    "Mientras siguen cociendo las habas y la carne, pon agua a hervir en otra pota. Desde que hierva, ve cortando los cimos y echándolos; déjalos hervir 5 minutos.",
+    "Saca los cimos con una espumadera y mézclalos con las habas.",
+    "Mientras cuece todo, pela y corta las patatas. Cuando los cimos estén cocidos, añade las patatas y sal gorda.",
+    "Cuando empiece a hervir todo, pon a fuego lento."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🥬",
+   "pages": [
+    "img/paginas/caldo-cimos-1.jpg"
+   ]
+  },
+  {
+   "id": "chulas-filloas",
+   "title": "Chulas y filloas (receta antigua)",
+   "cat": "Recetas antiguas",
+   "ingredients": [
+    "1/2 taza de leche",
+    "1/2 taza de agua",
+    "Un poco de sal",
+    "Harina (hasta que la masa esté dura)",
+    "4 o 5 huevos",
+    "Ralladura de limón y azúcar (opcional en chulas; sí en filloas)"
+   ],
+   "steps": [
+    "Chulas: mezcla la leche, el agua y la sal, y echa harina hasta que el conjunto esté duro (¿ralladura de limón y azúcar?).",
+    "Separa 4 o 5 huevos: mezcla las yemas y remueve todo.",
+    "Bate las claras a punto de nieve aparte y mézclalas luego.",
+    "Deja reposar unos 30 minutos y fríe.",
+    "Filloas: igual que las chulas, salvo que los huevos se baten sin separar claras y yemas, se echa ralladura de limón y azúcar, harina hasta que quede dura, y se usa la batidora."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🥞",
+   "pages": [
+    "img/paginas/chulas-filloas-1.jpg"
+   ]
+  },
+  {
+   "id": "croquetas",
+   "title": "Croquetas de bonito",
+   "cat": "Recetas antiguas",
+   "ingredients": [
+    "Bastante margarina (Tulipán)",
+    "Bonito",
+    "Harina",
+    "Sal",
+    "Leche",
+    "Huevo",
+    "Pan rallado",
+    "Aceite para freír"
+   ],
+   "steps": [
+    "En una sartén grande al fuego echa bastante Tulipán. Cuando se derrita, añade el bonito, la harina, la sal y la leche (ve echando y removiendo).",
+    "Remueve lento hasta que la masa quede sueltita.",
+    "Deja enfriar.",
+    "Forma las croquetas, pásalas por huevo y pan rallado y fríelas en aceite bien caliente."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🧆",
+   "pages": [
+    "img/paginas/croquetas-1.jpg"
+   ]
+  },
+  {
+   "id": "fabada",
+   "title": "Fabada",
+   "cat": "Recetas antiguas",
+   "ingredients": [
+    "Habas (a remojo desde el día anterior)",
+    "Patatas",
+    "Zanahoria",
+    "Cebolla",
+    "Sal",
+    "Un pocillo de aceite",
+    "Carne (para asar), o lacón, o chorizo",
+    "Pastilla de Avecrem"
+   ],
+   "steps": [
+    "Pon las habas a remojo el día anterior.",
+    "Con olla (exprés): se mezcla todo junto.",
+    "Sin olla: cuece primero las habas hasta que casi estén y luego añade todo lo demás.",
+    "Cuece unos 25 minutos desde que hierva."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🫘",
+   "pages": [
+    "img/paginas/fabada-1.jpg"
+   ]
+  },
+  {
+   "id": "guisantes-jamon",
+   "title": "Guisantes con jamón",
+   "cat": "Recetas antiguas",
+   "ingredients": [
+    "Guisantes",
+    "Jamón (un trozo y taquitos)",
+    "Aceite",
+    "Sal"
+   ],
+   "steps": [
+    "Echa en una pota agua y un trozo de jamón.",
+    "Cuando hierva, echa los guisantes y sal, y deja cocer.",
+    "Una vez cocidos, en una sartén echa una pizquita de aceite y taquitos de jamón.",
+    "Cuando el jamón esté casi frito, echa los guisantes y fríe otro poco."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🫛",
+   "pages": [
+    "img/paginas/guisantes-jamon-1.jpg"
+   ]
+  },
+  {
+   "id": "judias-patatas",
+   "title": "Judías con patatas",
+   "cat": "Recetas antiguas",
+   "ingredients": [
+    "1 kg de judías verdes (aprox.)",
+    "4 o 5 patatas",
+    "Un pocillo de aceite",
+    "Cebolla",
+    "Zanahoria pelada",
+    "Sal gorda",
+    "Carne (chorizo, jamón...)",
+    "Agua"
+   ],
+   "steps": [
+    "Pela (quita las hebras) 1 kg de judías, lávalas, déjalas a remojo 1 hora y córtalas en cachitos.",
+    "Pela 4 o 5 patatas, lávalas y córtalas.",
+    "En una olla pequeña (exprés) pon a hervir agua: bastante menos de la mitad.",
+    "Cuando hierva, echa las patatas, las judías, un pocillo de aceite, la cebolla, la zanahoria pelada, sal gorda y la carne. A fuego fuerte.",
+    "Tapa la olla y, cuando empiece a hervir, ponla a fuego lento (siempre) y espera unos 35 minutos.",
+    "Al apagar el fuego quita la válvula, espera a que salga el vapor y luego pasa la olla por agua fría."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🥔",
+   "pages": [
+    "img/paginas/judias-patatas-1.jpg"
+   ]
+  },
+  {
+   "id": "lentejas",
+   "title": "Lentejas",
+   "cat": "Recetas antiguas",
+   "serves": "3 personas",
+   "ingredients": [
+    "1/4 kg de lentejas",
+    "Trozos de carne (cocida o no)",
+    "Un pocillo de aceite",
+    "2 o 3 patatas",
+    "1 pocillo de arroz",
+    "1 pastilla de Avecrem",
+    "Cebolla",
+    "Tomate",
+    "Zanahoria",
+    "Perejil",
+    "Sal",
+    "Agua (que cubra todo)"
+   ],
+   "steps": [
+    "Pon las lentejas a remojo un par de horas.",
+    "En una olla echa los trozos de carne, agua que cubra todo, un pocillo de aceite, las lentejas, las patatas, el arroz, la pastilla de Avecrem, la cebolla, el tomate, la zanahoria, el perejil y sal.",
+    "Ponlas a cocer; una vez que empiecen a hervir, déjalas 25 minutos.",
+    "Deja enfriar en la olla.",
+    "Tritura con la batidora la cebolla, el tomate y la zanahoria y mézclalo de nuevo.",
+    "Deja que repose para que coja sabor."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍲",
+   "pages": [
+    "img/paginas/lentejas-1.jpg"
+   ]
+  },
+  {
+   "id": "sopa",
+   "title": "Sopa de cocido",
+   "cat": "Recetas antiguas",
+   "ingredients": [
+    "Agua",
+    "Dos trozos de carne de falda",
+    "Un esqueleto (carcasa) de pollo",
+    "Carne de cerdo",
+    "Una pastilla de Avecrem",
+    "Zanahoria",
+    "Cebolla",
+    "Sal",
+    "Fideos (pasta de sopa)"
+   ],
+   "steps": [
+    "Echa en la olla el agua, la falda, la carcasa de pollo, la carne de cerdo, la pastilla de Avecrem, la zanahoria, la cebolla y la sal.",
+    "Deja que cueza todo unos 40 minutos.",
+    "Saca un poco del caldo y, cuando hierva, echa la pasta de sopa hasta que esté cocida."
+   ],
+   "fav": false,
+   "kind": "receta",
+   "emoji": "🍜",
+   "pages": [
+    "img/paginas/sopa-1.jpg"
+   ]
+  },
+  {
+   "id": "masa-pizza",
+   "title": "Masa para pizza (rápida)",
+   "cat": "Masas y pizzas",
+   "ingredients": [
+    "250 ml de agua templada",
+    "1 cucharadita pequeña de azúcar",
+    "16 g de levadura seca",
+    "400 g de harina",
+    "Sal fina",
+    "50 g de aceite"
+   ],
+   "steps": [
+    "Mezcla el agua templada con el azúcar.",
+    "Añade la levadura seca, mezcla y deja reposar 5 minutos.",
+    "Aparte, pon la harina con la sal fina, haz un hoyo y echa la mezcla anterior.",
+    "Añade el aceite, mezcla con los dedos y amasa.",
+    "Tapa y deja reposar un rato."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🫓",
+   "pages": [
+    "img/paginas/masa-pizza-1.jpg"
+   ]
+  },
+  {
+   "id": "pollo-tailandes",
+   "title": "Pollo tailandés con piña",
+   "cat": "Carnes",
+   "ingredients": [
+    "Pollo: 1 pechuga cortada en cubos medianos",
+    "1 huevo",
+    "1 cucharada de salsa de soja",
+    "1/2 taza de maicena",
+    "Sal y pimienta",
+    "Salsa agridulce: 200 ml de agua",
+    "1 cucharada de maicena",
+    "5 cucharadas de kétchup",
+    "1 cucharada de salsa de soja",
+    "4 cucharadas de azúcar moreno o blanco",
+    "Aceite de sésamo",
+    "1 cucharada de ajo triturado",
+    "1 cebolla en cubos medianos",
+    "1 pimiento en cubos medianos",
+    "1 taza de piña en cubos pequeños",
+    "Aceite para freír",
+    "Arroz blanco para acompañar"
+   ],
+   "steps": [
+    "Marina el pollo: en un bol pon los cubos de pollo con el huevo batido, la soja, sal y pimienta. Mezcla, añade la maicena, que queden bien cubiertos, y deja reposar 20 minutos en la nevera.",
+    "Ablanda la piña: cuécela en agua a fuego medio-bajo 15 minutos, escurre y reserva.",
+    "Salsa agridulce: en una olla mezcla el agua con la maicena hasta disolver. Añade el kétchup, la soja y el azúcar y cocina a fuego medio removiendo hasta que espese un poco. Reserva.",
+    "Fríe el pollo en abundante aceite caliente hasta que esté dorado y crujiente. Escurre sobre papel absorbente.",
+    "En un wok calienta un poco de aceite de sésamo. Saltea el ajo, la cebolla y el pimiento unos minutos a fuego fuerte.",
+    "Añade el pollo y la salsa, mezcla bien, incorpora la piña, retira del fuego y sirve con arroz blanco."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🍍",
+   "photo": "img/fotos/pollo-tailandes.jpg",
+   "pages": [
+    "img/paginas/pollo-tailandes-1.jpg",
+    "img/paginas/pollo-tailandes-2.jpg"
+   ]
+  },
+  {
+   "id": "risotto-gambas",
+   "title": "Risotto de gambas",
+   "cat": "Arroces y pasta",
+   "serves": "4 personas",
+   "ingredients": [
+    "20 gambas (5 por ración), peladas",
+    "350 g de arroz arborio",
+    "55 g de mantequilla",
+    "1 cebolla o 2 chalotas",
+    "100 ml de vino blanco seco",
+    "1 l de fumet de pescado",
+    "90 g de queso parmigiano",
+    "Sal",
+    "Pimienta blanca molida",
+    "Perejil fresco"
+   ],
+   "steps": [
+    "En una cazuela, calienta la mitad de la mantequilla a fuego suave. Pela y limpia las gambas, reservando las cabezas.",
+    "Saltea las gambas vuelta y vuelta (no más de 1 minuto) y reserva. Añade las cabezas, aplástalas con una espátula para sacar el jugo y retíralas.",
+    "Incorpora la cebolla en brunoise, salpimenta y sofríe 5 minutos.",
+    "Añade el arroz y tuéstalo sin parar de remover (este paso define el punto del arroz).",
+    "Vierte el vino, sube el fuego y cocina hasta que se evapore el alcohol.",
+    "Incorpora poco a poco el fumet caliente, removiendo constantemente durante 15-20 minutos.",
+    "Añade la mantequilla restante, el perejil, las gambas y el parmesano.",
+    "Remueve y manteca 3 minutos a fuego suave hasta que quede bien cremoso.",
+    "Emplata con lascas de parmesano y perejil fresco."
+   ],
+   "fav": true,
+   "kind": "receta",
+   "emoji": "🦐",
+   "pages": [
+    "img/paginas/risotto-gambas-1.jpg"
+   ]
+  }
+ ],
+ "links": [
+  {
+   "name": "Bizcocho tradicional (Conpan)",
+   "url": "https://m.conpan.es/content/view/520/36-bizcocho-tradicional-sin-levadura",
+   "kind": "receta"
+  },
+  {
+   "name": "La cocina de Frabisa (La Voz de Galicia)",
+   "url": "https://lacocinadefrabisa.lavozdegalicia.es/indices/fotografico/",
+   "kind": "web"
+  }
+ ]
+}
