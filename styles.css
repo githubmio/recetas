@@ -224,3 +224,7 @@ details.panel[open] summary { margin-bottom: 14px; }
 .viewer.zoom .viewer-scroll img { width: 220%; max-width: none; cursor: zoom-out; }
 .viewer-close { position: absolute; top: calc(10px + var(--safe-t)); right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 20px; z-index: 2; }
 .viewer-hint { color: #bbb; text-align: center; font-size: 13px; margin: 6px 0 calc(10px + var(--safe-b)); }
+
+.sync-badge { cursor: pointer; font: inherit; font-size: 13px; }
+.sync-badge.spin { animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .4; } }

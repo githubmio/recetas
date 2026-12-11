@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "fecha": "11/12/2026",
   "notas": [
-    "Primera versión: 36 recetas pasadas de tus fotos, con la foto del plato cuando la tenía.",
-    "Vídeos de YouTube y webs de recetas que puedes añadir y quitar.",
-    "Recetas nuevas, fotos propias, favoritas y copia de seguridad."
+    "Sincronización con Google Drive: tus cambios se guardan en la carpeta «Datos app Recetas».",
+    "Puedes cambiar el nombre de la carpeta de Drive en «Más».",
+    "Si usas la app en varios móviles, los cambios se juntan entre ellos."
   ]
 }

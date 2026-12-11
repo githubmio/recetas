@@ -1,4 +1,6 @@
-/* Mi Recetario — app sin dependencias. Datos del usuario: localStorage + IndexedDB (solo en este teléfono). */
+/* Mi Recetario — app sin dependencias.
+   Tus cambios se guardan en el teléfono (IndexedDB) y, si conectas Google Drive, se sincronizan
+   con una carpeta de tu Drive (por defecto «Datos app Recetas"). */
 'use strict';
 
 // ---------- Utilidades ----------
@@ -8,6 +10,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const lines = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean);
+const now = () => Date.now();
+const fmtDate = (t) => (t ? new Date(t).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 
 function toast(msg, ms = 2400) {
   const t = $('#toast');
@@ -17,17 +21,24 @@ function toast(msg, ms = 2400) {
   toast._t = setTimeout(() => t.classList.remove('show'), ms);
 }
 
-const store = {
+// Ajustes pequeños del dispositivo (no se sincronizan).
+const local = {
   get(k, def) { try { const v = localStorage.getItem('rec.' + k); return v == null ? def : JSON.parse(v); } catch { return def; } },
-  set(k, v) { try { localStorage.setItem('rec.' + k, JSON.stringify(v)); } catch { toast('No se pudo guardar (memoria llena)'); } },
+  set(k, v) { try { localStorage.setItem('rec.' + k, JSON.stringify(v)); } catch { /* lleno */ } },
+  del(k) { try { localStorage.removeItem('rec.' + k); } catch { /* nada */ } },
 };
 
-// IndexedDB mínimo: recetas propias/editadas y fotos.
+// IndexedDB: 'meta' guarda el documento de datos; 'photos' las fotos (Blob).
 const idb = (() => {
   let p;
   const open = () => (p ||= new Promise((res, rej) => {
-    const r = indexedDB.open('recetario', 1);
-    r.onupgradeneeded = () => { r.result.createObjectStore('recipes', { keyPath: 'id' }); r.result.createObjectStore('photos'); };
+    const r = indexedDB.open('recetario', 2);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('recipes')) d.createObjectStore('recipes', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos');
+      if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+    };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   }));
@@ -50,21 +61,21 @@ const idb = (() => {
 
 // ---------- Datos por defecto ----------
 const DEFAULT_VIDEOS = [
-  { id: 'v1', title: 'Receta camarones', url: 'https://youtu.be/61wMSSIgmww' },
-  { id: 'v2', title: 'Chow mein de pollo', url: 'https://youtu.be/hcoPJKxSGdg' },
-  { id: 'v3', title: 'Hacer esta comida riquísima', url: 'https://youtu.be/0ZG_WzWH9cQ' },
-  { id: 'v4', title: 'Comida 2 casa Rosa', url: 'https://youtu.be/VGwhRnPMQms' },
-  { id: 'v5', title: 'Chow mein (fideos fritos)', url: 'https://youtu.be/JuHgjYYiwtg' },
-  { id: 'v6', title: 'Camarones fritos', url: 'https://youtu.be/gDSEeGm-Mxs' },
+  ['v1', 'Receta camarones', 'https://youtu.be/61wMSSIgmww'],
+  ['v2', 'Chow mein de pollo', 'https://youtu.be/hcoPJKxSGdg'],
+  ['v3', 'Hacer esta comida riquísima', 'https://youtu.be/0ZG_WzWH9cQ'],
+  ['v4', 'Comida 2 casa Rosa', 'https://youtu.be/VGwhRnPMQms'],
+  ['v5', 'Chow mein (fideos fritos)', 'https://youtu.be/JuHgjYYiwtg'],
+  ['v6', 'Camarones fritos', 'https://youtu.be/gDSEeGm-Mxs'],
 ];
 const DEFAULT_SITES = [
-  { id: 's1', name: 'Google (recetas)', addr: 'https://www.google.com/search?q=receta+{q}', icon: '🌐' },
-  { id: 's2', name: 'YouTube', addr: 'https://www.youtube.com/results?search_query=receta+{q}', icon: '▶️' },
-  { id: 's3', name: 'La cocina de Frabisa', addr: 'lacocinadefrabisa.lavozdegalicia.es', icon: '🐚' },
-  { id: 's4', name: 'Directo al Paladar', addr: 'directoalpaladar.com', icon: '🍽️' },
-  { id: 's5', name: 'RecetasGratis', addr: 'recetasgratis.net', icon: '🥘' },
-  { id: 's6', name: 'Cookpad', addr: 'cookpad.com/es', icon: '👩‍🍳' },
-  { id: 's7', name: 'Recetas de Escándalo', addr: 'recetasdeescandalo.com', icon: '🥑' },
+  ['s1', 'Google (recetas)', 'https://www.google.com/search?q=receta+{q}', '🌐'],
+  ['s2', 'YouTube', 'https://www.youtube.com/results?search_query=receta+{q}', '▶️'],
+  ['s3', 'La cocina de Frabisa', 'lacocinadefrabisa.lavozdegalicia.es', '🐚'],
+  ['s4', 'Directo al Paladar', 'directoalpaladar.com', '🍽️'],
+  ['s5', 'RecetasGratis', 'recetasgratis.net', '🥘'],
+  ['s6', 'Cookpad', 'cookpad.com/es', '👩‍🍳'],
+  ['s7', 'Recetas de Escándalo', 'recetasdeescandalo.com', '🥑'],
 ];
 const CAT_COLORS = {
   'Arroces y pasta': ['#F7E1B5', '#EDC27A'], 'Carnes': ['#F3D2C4', '#E3A58C'], 'Pescados': ['#D6E6EE', '#A9C8D8'],
@@ -72,38 +83,105 @@ const CAT_COLORS = {
   'Recetas antiguas': ['#E9DDCB', '#CDB797'], 'Salsas y entrantes': ['#F6D8C8', '#EAAE8E'], 'Masas y pizzas': ['#F3E3C3', '#DFC08A'],
   'Entrantes': ['#F6D8C8', '#EAAE8E'],
 };
+const DEFAULT_FOLDER = 'Datos app Recetas';
+const COLLS = ['recipes', 'videos', 'sites', 'saved', 'favs', 'hidden', 'photos'];
+
+// ---------- Documento de datos ----------
+/* Cada colección es un objeto {id: entrada}. Cada entrada lleva t (hora del último cambio).
+   Un borrado se guarda como {id, del: true, t} para que se propague al sincronizar.
+   Al juntar dos copias (móvil y Drive) gana, entrada a entrada, la más reciente. */
+function emptyDoc() { const d = { app: 'mi-recetario', v: 2 }; COLLS.forEach((c) => (d[c] = {})); return d; }
+function seedDoc(doc, links) {
+  DEFAULT_VIDEOS.forEach(([id, title, url], i) => { doc.videos[id] ||= { id, title, url, c: DEFAULT_VIDEOS.length - i, t: 0 }; });
+  DEFAULT_SITES.forEach(([id, name, addr, icon], i) => { doc.sites[id] ||= { id, name, addr, icon, c: i, t: 0 }; });
+  (links || []).forEach((l, i) => { const id = 'l' + i; doc.saved[id] ||= { id, name: l.name, url: l.url, c: links.length - i, t: 0 }; });
+  return doc;
+}
+function mergeDocs(a, b) {
+  const out = emptyDoc();
+  for (const c of COLLS) {
+    const A = a?.[c] || {}, B = b?.[c] || {};
+    for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+      const x = A[k], y = B[k];
+      out[c][k] = !y ? x : !x ? y : ((y.t || 0) > (x.t || 0) ? y : x);
+    }
+  }
+  return out;
+}
+const sameDoc = (a, b) => JSON.stringify(COLLS.map((c) => sortObj(a[c]))) === JSON.stringify(COLLS.map((c) => sortObj(b[c])));
+function sortObj(o) { return Object.keys(o || {}).sort().map((k) => [k, o[k]]); }
 
 // ---------- Estado ----------
 const S = {
-  base: [], user: new Map(), photos: new Map(), links: [],
-  favs: store.get('favs', {}), hidden: store.get('hidden', []),
-  videos: store.get('videos', null) || DEFAULT_VIDEOS,
-  sites: store.get('sites', null) || DEFAULT_SITES,
-  saved: store.get('saved', null),
+  base: [], doc: emptyDoc(), photoURL: new Map(),
   filter: { q: '', cat: 'Todas' },
   version: null, wakeLock: null,
 };
+const live = (c) => Object.values(S.doc[c]).filter((x) => !x.del);
+
+async function saveDoc() {
+  await idb.put('meta', S.doc, 'doc');
+  Sync.schedule();
+}
+function putItem(coll, item) { S.doc[coll][item.id] = { ...item, t: now() }; return saveDoc(); }
+function removeItem(coll, id) { S.doc[coll][id] = { id, del: true, t: now() }; return saveDoc(); }
+function setFlag(coll, id, v) { S.doc[coll][id] = { id, v, t: now() }; return saveDoc(); }
 
 function recipes() {
   const map = new Map(S.base.map((r) => [r.id, r]));
-  for (const [id, r] of S.user) map.set(id, { ...(map.get(id) || {}), ...r });
-  return [...map.values()].filter((r) => !S.hidden.includes(r.id));
+  for (const r of Object.values(S.doc.recipes)) {
+    if (r.del) { if (!S.base.some((b) => b.id === r.id)) map.delete(r.id); continue; }
+    map.set(r.id, { ...(map.get(r.id) || {}), ...r });
+  }
+  return [...map.values()].filter((r) => !S.doc.hidden[r.id]?.v);
 }
 const getRecipe = (id) => recipes().find((r) => r.id === id);
-const isFav = (r) => (r.id in S.favs ? S.favs[r.id] : !!r.fav);
+const isFav = (r) => { const f = S.doc.favs[r.id]; return f ? !!f.v : !!r.fav; };
 const categories = () => [...new Set(recipes().map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+const videos = () => live('videos').sort((a, b) => (b.c || 0) - (a.c || 0));
+const sites = () => live('sites').sort((a, b) => (a.c || 0) - (b.c || 0));
+const saved = () => live('saved').sort((a, b) => (b.c || 0) - (a.c || 0));
 
 function photoHTML(r, big = false) {
-  const custom = S.photos.get(r.id);
-  const src = custom || r.photo;
+  const src = S.photoURL.get(r.id) || r.photo;
   if (src) return `<img src="${esc(src)}" alt="${esc(r.title)}" loading="lazy">`;
   const [a, b] = CAT_COLORS[r.cat] || ['#F3D9C6', '#E9B9A0'];
   return `<div class="ph${big ? ' big' : ''}" style="--ph:linear-gradient(135deg,${a},${b})">${esc(r.emoji || '🍽️')}</div>`;
 }
 
+// ---------- Fotos ----------
+function setPhotoURL(id, blob) {
+  const old = S.photoURL.get(id); if (old) URL.revokeObjectURL(old);
+  if (blob) S.photoURL.set(id, URL.createObjectURL(blob)); else S.photoURL.delete(id);
+}
+async function savePhoto(id, blob) {
+  await idb.put('photos', blob, id); setPhotoURL(id, blob);
+  S.doc.photos[id] = { id, t: now() }; await saveDoc();
+}
+async function deletePhoto(id) {
+  await idb.del('photos', id); setPhotoURL(id, null);
+  S.doc.photos[id] = { id, del: true, t: now() }; await saveDoc();
+}
+function resizeImage(file, max) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => (b ? res(b) : rej()), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+const blobToDataURL = (b) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+
 // ---------- Vistas ----------
 const view = () => $('#view');
 function setTab(name) { $$('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === name)); }
+function rerender() { if (!S.ready) return; const y = window.scrollY; route(); window.scrollTo(0, y); }
 
 function renderList() {
   setTab('recetas');
@@ -158,7 +236,9 @@ function renderDetail(id) {
   if (!r) { view().innerHTML = `<a class="back" href="#/recetas">‹ Recetas</a><div class="empty"><div class="big">🤷</div>Esta receta no existe.</div>`; return; }
   const ideas = r.kind === 'ideas';
   const fav = isFav(r);
-  const hasCustom = S.photos.has(r.id);
+  const hasCustom = S.photoURL.has(r.id);
+  const here = location.hash;
+  const again = () => { if (location.hash === here) renderDetail(id); };
   view().innerHTML = `
     <a class="back" href="#/recetas">‹ Recetas</a>
     <div class="hero">${photoHTML(r, true)}</div>
@@ -173,7 +253,7 @@ function renderDetail(id) {
     <div class="actions">
       <button class="btn${fav ? ' fav-on' : ''}" id="b-fav">${fav ? '★ Favorita' : '☆ Favorita'}</button>
       <button class="btn" id="b-photo">📷 ${hasCustom || r.photo ? 'Cambiar foto' : 'Añadir foto'}</button>
-      ${hasCustom ? '<button class="btn" id="b-unphoto">↩︎ Foto original</button>' : ''}
+      ${hasCustom ? '<button class="btn" id="b-unphoto">↩︎ Quitar mi foto</button>' : ''}
       <button class="btn" id="b-wake">🔆 Pantalla encendida</button>
       <a class="btn" href="#/editar/${encodeURIComponent(r.id)}">✏️ Editar</a>
       <button class="btn danger" id="b-del">🗑 Borrar</button>
@@ -192,32 +272,26 @@ function renderDetail(id) {
       <h2>Receta original</h2>
       <div class="pages">${r.pages.map((p, i) => `<button data-src="${esc(p)}" aria-label="Página ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
   `;
-  $('#b-fav').onclick = () => {
-    S.favs[r.id] = !isFav(r); store.set('favs', S.favs);
-    toast(S.favs[r.id] ? 'Añadida a favoritas' : 'Quitada de favoritas');
-    renderDetail(id);
+  $('#b-fav').onclick = async () => {
+    const v = !isFav(r); await setFlag('favs', r.id, v);
+    toast(v ? 'Añadida a favoritas' : 'Quitada de favoritas');
+    again();
   };
   $('#b-photo').onclick = () => $('#f-photo').click();
   $('#f-photo').onchange = async (e) => {
     const file = e.target.files[0]; if (!file) return;
-    try {
-      const blob = await resizeImage(file, 1100);
-      await idb.put('photos', blob, r.id);
-      setPhotoURL(r.id, blob);
-      toast('Foto guardada');
-      renderDetail(id);
-    } catch { toast('No se pudo leer la imagen'); }
+    try { await savePhoto(r.id, await resizeImage(file, 1100)); toast('Foto guardada'); again(); }
+    catch { toast('No se pudo leer la imagen'); }
   };
   const un = $('#b-unphoto');
-  if (un) un.onclick = async () => { await idb.del('photos', r.id); setPhotoURL(r.id, null); toast('Foto quitada'); renderDetail(id); };
+  if (un) un.onclick = async () => { await deletePhoto(r.id); toast('Foto quitada'); again(); };
   $('#b-wake').onclick = toggleWake;
   updateWakeBtn();
   $('#b-del').onclick = async () => {
     if (!confirm(`¿Borrar «${r.title}»?`)) return;
     const isBase = S.base.some((b) => b.id === r.id);
-    await idb.del('recipes', r.id).catch(() => {});
-    S.user.delete(r.id);
-    if (isBase) { S.hidden.push(r.id); store.set('hidden', S.hidden); }
+    if (isBase) { if (S.doc.recipes[r.id]) S.doc.recipes[r.id] = { id: r.id, del: true, t: now() }; await setFlag('hidden', r.id, true); }
+    else await removeItem('recipes', r.id);
     toast(isBase ? 'Receta borrada (puedes restaurarla en «Más»)' : 'Receta borrada');
     location.hash = '#/recetas';
   };
@@ -230,8 +304,9 @@ function renderForm(id) {
   const r = id ? getRecipe(id) : null;
   if (id && !r) { location.hash = '#/recetas'; return; }
   const cats = categories();
+  const back = r ? '#/receta/' + encodeURIComponent(r.id) : '#/recetas';
   view().innerHTML = `
-    <a class="back" href="${r ? '#/receta/' + encodeURIComponent(r.id) : '#/recetas'}">‹ Volver</a>
+    <a class="back" href="${back}">‹ Volver</a>
     <h1>${r ? 'Editar receta' : 'Nueva receta'}</h1>
     <form id="form" class="panel" style="margin-top:14px" autocomplete="off">
       <label class="field"><span>Nombre</span><input type="text" name="title" required value="${esc(r?.title)}" placeholder="Ej.: Tortilla de patatas"></label>
@@ -248,7 +323,7 @@ function renderForm(id) {
       <label class="field"><span>Truco o nota <small>(opcional)</small></span><input type="text" name="tips" value="${esc(r?.tips || '')}"></label>
       <label class="field"><span>Enlace de origen <small>(opcional)</small></span><input type="url" name="source" value="${esc(r?.source || '')}" placeholder="https://…"></label>
       ${r ? '' : `<label class="field"><span>Foto del plato <small>(opcional)</small></span><input type="file" name="photo" accept="image/*"></label>`}
-      <div class="row end"><a class="btn ghost" href="${r ? '#/receta/' + encodeURIComponent(r.id) : '#/recetas'}">Cancelar</a><button class="btn primary" type="submit">Guardar</button></div>
+      <div class="row end"><a class="btn ghost" href="${back}">Cancelar</a><button class="btn primary" type="submit">Guardar</button></div>
     </form>`;
   $('#form').onsubmit = async (e) => {
     e.preventDefault();
@@ -259,14 +334,12 @@ function renderForm(id) {
       serves: f.get('serves').trim(), time: f.get('time').trim(), tips: f.get('tips').trim(), source: f.get('source').trim(),
       ingredients: lines(f.get('ingredients')), steps: lines(f.get('steps')),
       emoji: r?.emoji || '🍽️', kind: r?.kind || 'receta', pages: r?.pages || [], photo: r?.photo || null, fav: r?.fav || false,
-      edited: Date.now(),
     };
     if (!data.title) return;
-    await idb.put('recipes', data);
-    S.user.set(data.id, data);
+    await putItem('recipes', data);
     const file = f.get('photo');
     if (file && file.size) {
-      try { const blob = await resizeImage(file, 1100); await idb.put('photos', blob, data.id); setPhotoURL(data.id, blob); } catch { toast('La foto no se pudo guardar'); }
+      try { await savePhoto(data.id, await resizeImage(file, 1100)); } catch { toast('La foto no se pudo guardar'); }
     }
     toast('Receta guardada');
     location.hash = '#/receta/' + encodeURIComponent(data.id);
@@ -293,7 +366,8 @@ function renderVideos() {
     </details>
     <div class="list" id="vlist"></div>`;
   const draw = () => {
-    $('#vlist').innerHTML = S.videos.length ? S.videos.map((v) => {
+    const vs = videos();
+    $('#vlist').innerHTML = vs.length ? vs.map((v) => {
       const yid = ytId(v.url);
       return `<div class="item">
         <a class="video-link" href="${esc(v.url)}" target="_blank" rel="noopener">
@@ -305,19 +379,19 @@ function renderVideos() {
     }).join('') : `<div class="empty"><div class="big">🎬</div>No tienes vídeos guardados.</div>`;
   };
   draw();
-  $('#vlist').addEventListener('click', (e) => {
+  $('#vlist').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-del]'); if (!b) return;
-    const v = S.videos.find((x) => x.id === b.dataset.del);
+    const v = S.doc.videos[b.dataset.del];
     if (!v || !confirm(`¿Borrar el vídeo «${v.title}»?`)) return;
-    S.videos = S.videos.filter((x) => x !== v); store.set('videos', S.videos); draw(); toast('Vídeo borrado');
+    await removeItem('videos', v.id); draw(); toast('Vídeo borrado');
   });
-  $('#vform').onsubmit = (e) => {
+  $('#vform').onsubmit = async (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    let url = f.get('url').trim();
+    const f = e.target.elements;
+    let url = f.url.value.trim();
     const yid = ytId(url); if (yid) url = 'https://youtu.be/' + yid;
-    S.videos.unshift({ id: uid(), title: f.get('title').trim(), url });
-    store.set('videos', S.videos); e.target.reset(); $('#add-video').open = false; draw(); toast('Vídeo guardado');
+    await putItem('videos', { id: uid(), title: f.title.value.trim(), url, c: now() });
+    e.target.reset(); $('#add-video').open = false; draw(); toast('Vídeo guardado');
   };
 }
 
@@ -339,7 +413,7 @@ function renderWebs() {
     <h1>Webs de recetas</h1>
     <p class="sub">Escribe qué quieres cocinar y elige dónde buscar.</p>
     <label class="search" style="margin-top:14px"><span aria-hidden="true">🔍</span>
-      <input id="wq" type="search" placeholder="Ej.: lentejas con chorizo" value="${esc(store.get('lastq', ''))}" autocomplete="off" enterkeyhint="search">
+      <input id="wq" type="search" placeholder="Ej.: lentejas con chorizo" value="${esc(local.get('lastq', ''))}" autocomplete="off" enterkeyhint="search">
     </label>
     <h2>Buscar en…</h2>
     <div class="list" id="slist"></div>
@@ -365,7 +439,8 @@ function renderWebs() {
     </details>`;
   const q = () => $('#wq').value.trim();
   const drawSites = () => {
-    $('#slist').innerHTML = S.sites.length ? S.sites.map((s) => `
+    const ss = sites();
+    $('#slist').innerHTML = ss.length ? ss.map((s) => `
       <div class="item">
         <div class="site-ico">${esc(s.icon || '🔗')}</div>
         <div class="grow linkbtn" role="button" tabindex="0" data-go="${esc(s.id)}">
@@ -376,7 +451,8 @@ function renderWebs() {
       </div>`).join('') : `<div class="empty">No tienes webs. Añade una abajo.</div>`;
   };
   const drawLinks = () => {
-    $('#llist').innerHTML = S.saved.length ? S.saved.map((l) => `
+    const ls = saved();
+    $('#llist').innerHTML = ls.length ? ls.map((l) => `
       <div class="item">
         <div class="site-ico">🔗</div>
         <a class="grow" href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;min-width:0">
@@ -386,44 +462,44 @@ function renderWebs() {
       </div>`).join('') : `<div class="empty">No hay enlaces guardados.</div>`;
   };
   drawSites(); drawLinks();
-  $('#wq').addEventListener('input', () => store.set('lastq', q()));
+  $('#wq').addEventListener('input', () => local.set('lastq', q()));
   $('#wq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); toast('Ahora elige una web'); } });
-  $('#slist').addEventListener('click', (e) => {
+  $('#slist').addEventListener('click', async (e) => {
     const go = e.target.closest('[data-go]'), ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
     if (go) {
-      const s = S.sites.find((x) => x.id === go.dataset.go);
+      const s = S.doc.sites[go.dataset.go];
       window.open(q() ? siteSearchURL(s, q()) : siteHome(s), '_blank', 'noopener');
     } else if (ed) {
-      const s = S.sites.find((x) => x.id === ed.dataset.edit); const f = $('#sform').elements;
+      const s = S.doc.sites[ed.dataset.edit]; const f = $('#sform').elements;
       f.sid.value = s.id; f.name.value = s.name; f.addr.value = s.addr;
       $('#add-site').open = true; $('#add-site summary').textContent = 'Editar web'; f.name.focus();
     } else if (del) {
-      const s = S.sites.find((x) => x.id === del.dataset.del);
+      const s = S.doc.sites[del.dataset.del];
       if (!confirm(`¿Quitar «${s.name}» de tus webs?`)) return;
-      S.sites = S.sites.filter((x) => x !== s); store.set('sites', S.sites); drawSites(); toast('Web quitada');
+      await removeItem('sites', s.id); drawSites(); toast('Web quitada');
     }
   });
-  $('#sform').onsubmit = (e) => {
+  $('#sform').onsubmit = async (e) => {
     e.preventDefault();
     const form = e.target; const f = form.elements; const id = f.sid.value;
     const data = { name: f.name.value.trim(), addr: f.addr.value.trim() };
-    if (id) Object.assign(S.sites.find((x) => x.id === id), data);
-    else S.sites.push({ id: uid(), icon: '🔗', ...data });
-    store.set('sites', S.sites); form.reset(); f.sid.value = '';
+    if (id) await putItem('sites', { ...S.doc.sites[id], ...data });
+    else await putItem('sites', { id: uid(), icon: '🔗', c: now(), ...data });
+    form.reset(); f.sid.value = '';
     $('#add-site').open = false; $('#add-site summary').textContent = 'Añadir web';
     drawSites(); toast('Web guardada');
   };
   $('#sreset').onclick = () => { $('#sform').elements.sid.value = ''; $('#add-site').open = false; $('#add-site summary').textContent = 'Añadir web'; };
-  $('#llist').addEventListener('click', (e) => {
+  $('#llist').addEventListener('click', async (e) => {
     const d = e.target.closest('[data-ldel]'); if (!d) return;
-    const l = S.saved.find((x) => x.id === d.dataset.ldel);
+    const l = S.doc.saved[d.dataset.ldel];
     if (!confirm(`¿Borrar el enlace «${l.name}»?`)) return;
-    S.saved = S.saved.filter((x) => x !== l); store.set('saved', S.saved); drawLinks(); toast('Enlace borrado');
+    await removeItem('saved', l.id); drawLinks(); toast('Enlace borrado');
   });
-  $('#lform').onsubmit = (e) => {
+  $('#lform').onsubmit = async (e) => {
     e.preventDefault(); const f = e.target.elements;
-    S.saved.unshift({ id: uid(), name: f.name.value.trim(), url: f.url.value.trim() });
-    store.set('saved', S.saved); e.target.reset(); $('#add-link').open = false; drawLinks(); toast('Enlace guardado');
+    await putItem('saved', { id: uid(), name: f.name.value.trim(), url: f.url.value.trim(), c: now() });
+    e.target.reset(); $('#add-link').open = false; drawLinks(); toast('Enlace guardado');
   };
 }
 
@@ -431,73 +507,321 @@ function renderWebs() {
 function renderSettings() {
   setTab('ajustes');
   const v = S.version || {};
-  const hiddenList = S.hidden.map((id) => S.base.find((b) => b.id === id)).filter(Boolean);
-  const last = store.get('lastCheck', null);
+  const hiddenList = S.base.filter((b) => S.doc.hidden[b.id]?.v);
+  const st = Sync.state();
   view().innerHTML = `
     <h1>Más</h1>
+
+    <h2>Google Drive</h2>
+    <div class="panel" id="drive-panel">
+      ${!st.clientId ? `
+        <p style="margin-top:0">Para guardar tus cambios en tu Drive, la app necesita un <b>ID de cliente de Google</b> (se crea una sola vez; los pasos están en el archivo LEEME.md).</p>
+        <form id="cidform" autocomplete="off">
+          <label class="field"><span>ID de cliente de Google</span><input type="text" name="cid" placeholder="123456-abc.apps.googleusercontent.com" required></label>
+          <div class="row end"><button class="btn primary" type="submit">Guardar</button></div>
+        </form>` : `
+        <dl class="kv" style="margin-bottom:12px">
+          <dt>Estado</dt><dd id="drive-status">${esc(st.label)}</dd>
+          <dt>Carpeta</dt><dd>📁 ${esc(st.folder)}</dd>
+          <dt>Última sincr.</dt><dd>${fmtDate(st.lastSync)}</dd>
+        </dl>
+        <div class="row">
+          <button class="btn primary" id="b-sync">${st.connected ? '🔄 Sincronizar ahora' : '🔗 Conectar con Google Drive'}</button>
+          ${st.connected ? '<button class="btn ghost" id="b-disc">Desconectar</button>' : ''}
+        </div>
+        <form id="folderform" autocomplete="off" style="margin-top:16px">
+          <label class="field"><span>Nombre de la carpeta en Drive</span><input type="text" name="folder" value="${esc(st.folder)}" required></label>
+          <div class="row end"><button class="btn" type="submit">Cambiar carpeta</button></div>
+        </form>
+        <p class="note" style="margin:0">Se guardan en Drive tus recetas nuevas y editadas, tus fotos, favoritas, vídeos, webs y enlaces. Los cambios se sincronizan solos mientras estés conectada y con internet.</p>
+        <details style="margin-top:10px"><summary class="note" style="cursor:pointer">ID de cliente de Google</summary>
+          <form id="cidform" autocomplete="off" style="margin-top:8px">
+            <input type="text" name="cid" value="${esc(st.clientId)}" ${st.fromConfig ? 'readonly' : ''}>
+            ${st.fromConfig ? '<p class="note">Configurado en config.js.</p>' : '<div class="row end" style="margin-top:8px"><button class="btn small" type="submit">Guardar</button></div>'}
+          </form>
+        </details>`}
+    </div>
+
     <h2>Versión</h2>
     <div class="panel">
       <dl class="kv">
         <dt>Versión</dt><dd>v${esc(v.version || '?')}</dd>
         <dt>Publicada</dt><dd>${esc(v.fecha || '—')}</dd>
-        <dt>Comprobada</dt><dd>${last ? new Date(last).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</dd>
+        <dt>Comprobada</dt><dd>${fmtDate(local.get('lastCheck', null))}</dd>
       </dl>
       ${(v.notas || []).length ? `<p style="margin:12px 0 0;font-weight:600">Novedades</p><ul class="changelog">${v.notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       <p class="note" style="margin-top:12px">La app se actualiza sola cuando hay una versión nueva en GitHub (al abrirla con internet).</p>
       <button class="btn" id="b-check">🔄 Buscar actualización ahora</button>
     </div>
+
     <h2>Copia de seguridad</h2>
     <div class="panel">
-      <p class="note" style="margin-top:0">Tus recetas nuevas, fotos, favoritas, vídeos y webs se guardan solo en este teléfono. Haz una copia de vez en cuando o para pasarlas a otro móvil.</p>
+      <p class="note" style="margin-top:0">Además de Drive, puedes descargar una copia en un archivo o recuperar una.</p>
       <div class="row"><button class="btn" id="b-export">⬇️ Exportar copia</button><button class="btn" id="b-import">⬆️ Importar copia</button></div>
       <input type="file" id="f-import" accept="application/json,.json" hidden>
     </div>
+
     ${hiddenList.length ? `<h2>Recetas borradas</h2><div class="list">${hiddenList.map((r) => `
       <div class="item"><div class="grow"><div class="name">${esc(r.title)}</div></div><button class="btn small" data-restore="${esc(r.id)}">Restaurar</button></div>`).join('')}</div>` : ''}
+
     <h2>Instalar en el móvil</h2>
     <div class="panel note">
       <p style="margin-top:0"><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación».</p>
       <p style="margin-bottom:0"><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>
     </div>`;
+
+  const cid = $('#cidform');
+  if (cid) cid.onsubmit = (e) => {
+    e.preventDefault(); const val = e.target.elements.cid.value.trim(); if (!val) return;
+    local.set('clientId', val); Sync.reset(); toast('ID guardado'); renderSettings();
+  };
+  const bs = $('#b-sync'); if (bs) bs.onclick = () => Sync.run({ interactive: true });
+  const bd = $('#b-disc'); if (bd) bd.onclick = () => { if (confirm('¿Desconectar Google Drive en este teléfono? Tus datos siguen en el teléfono y en Drive.')) { Sync.disconnect(); renderSettings(); } };
+  const ff = $('#folderform');
+  if (ff) ff.onsubmit = async (e) => {
+    e.preventDefault();
+    const name = e.target.elements.folder.value.trim();
+    if (!name || name === Sync.state().folder) return;
+    await Sync.changeFolder(name);
+    renderSettings();
+  };
   $('#b-check').onclick = () => checkForUpdate(true);
   $('#b-export').onclick = exportBackup;
   $('#b-import').onclick = () => $('#f-import').click();
   $('#f-import').onchange = (e) => e.target.files[0] && importBackup(e.target.files[0]);
-  $$('[data-restore]').forEach((b) => b.onclick = () => {
-    S.hidden = S.hidden.filter((x) => x !== b.dataset.restore); store.set('hidden', S.hidden); toast('Receta restaurada'); renderSettings();
+  $$('[data-restore]').forEach((b) => b.onclick = async () => {
+    await setFlag('hidden', b.dataset.restore, false); toast('Receta restaurada'); renderSettings();
   });
 }
 
-// ---------- Fotos ----------
-function setPhotoURL(id, blob) {
-  const old = S.photos.get(id); if (old) URL.revokeObjectURL(old);
-  if (blob) S.photos.set(id, URL.createObjectURL(blob)); else S.photos.delete(id);
-}
-function resizeImage(file, max) {
-  return new Promise((res, rej) => {
-    const img = new Image(); const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const s = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      c.toBlob((b) => (b ? res(b) : rej()), 'image/jpeg', 0.82);
+// ---------- Google Drive ----------
+const Sync = (() => {
+  const SCOPE = 'https://www.googleapis.com/auth/drive';
+  const API = 'https://www.googleapis.com/drive/v3';
+  const UP = 'https://www.googleapis.com/upload/drive/v3';
+  const DATA_FILE = 'recetario-datos.json';
+  const FOLDER_MIME = 'application/vnd.google-apps.folder';
+  let tokenClient = null, gisPromise = null, running = null, timer = null, again = false;
+  let status = 'idle'; // idle | syncing | ok | error | offline | login
+
+  const clientId = () => (window.RECETARIO_CONFIG?.googleClientId || '').trim() || local.get('clientId', '');
+  const token = () => { const t = local.get('gtoken', null); return t && t.exp > now() + 60000 ? t.access : null; };
+  const folderName = () => local.get('folderName', DEFAULT_FOLDER);
+
+  function state() {
+    const connected = !!local.get('connected', false);
+    const labels = {
+      idle: connected ? 'Conectado' : 'No conectado', syncing: 'Sincronizando…', ok: 'Sincronizado ✓',
+      error: 'Error al sincronizar', offline: 'Sin conexión', login: 'Toca «Sincronizar» para volver a entrar',
     };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
-    img.src = url;
-  });
-}
-const blobToDataURL = (b) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+    return {
+      clientId: clientId(), fromConfig: !!window.RECETARIO_CONFIG?.googleClientId,
+      connected, folder: folderName(), lastSync: local.get('lastSync', null), status, label: labels[status] || '',
+    };
+  }
+  function setStatus(s) {
+    status = s;
+    const b = $('#sync-badge');
+    if (b) {
+      const cid = clientId();
+      b.hidden = !cid;
+      const map = { idle: ['☁️', 'Google Drive'], syncing: ['🔄', 'Sincronizando'], ok: ['☁️✓', 'Sincronizado'], error: ['⚠️', 'Error'], offline: ['☁️✕', 'Sin conexión'], login: ['☁️!', 'Entrar'] };
+      const [ico, title] = map[s] || map.idle;
+      b.textContent = local.get('connected', false) ? ico : '☁️';
+      b.title = title; b.classList.toggle('spin', s === 'syncing');
+    }
+    const ds = $('#drive-status'); if (ds) ds.textContent = state().label;
+  }
 
-// ---------- Copia de seguridad ----------
+  function loadGIS() {
+    if (window.google?.accounts?.oauth2) return Promise.resolve();
+    return (gisPromise ||= new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = () => res(); s.onerror = () => { gisPromise = null; rej(new Error('gis')); };
+      document.head.appendChild(s);
+    }));
+  }
+  async function login(prompt) {
+    await loadGIS();
+    return new Promise((res, rej) => {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId(), scope: SCOPE,
+        callback: (r) => {
+          if (r.error || !r.access_token) return rej(new Error(r.error || 'login'));
+          local.set('gtoken', { access: r.access_token, exp: now() + (Number(r.expires_in) || 3600) * 1000 });
+          local.set('connected', true);
+          res(r.access_token);
+        },
+        error_callback: (e) => rej(new Error(e?.type || 'login')),
+      });
+      tokenClient.requestAccessToken({ prompt });
+    });
+  }
+
+  async function api(url, opts = {}) {
+    const t = token(); if (!t) throw Object.assign(new Error('login'), { code: 401 });
+    const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + t, ...(opts.headers || {}) } });
+    if (r.status === 401) { local.del('gtoken'); throw Object.assign(new Error('login'), { code: 401 }); }
+    if (!r.ok) throw Object.assign(new Error('drive ' + r.status), { code: r.status });
+    return r;
+  }
+  const qstr = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  async function findFolder(name) {
+    const q = `name='${qstr(name)}' and mimeType='${FOLDER_MIME}' and trashed=false`;
+    const r = await api(`${API}/files?q=${encodeURIComponent(q)}&fields=files(id,name)&orderBy=createdTime&pageSize=10`);
+    return (await r.json()).files?.[0] || null;
+  }
+  async function createFolder(name) {
+    const r = await api(`${API}/files?fields=id,name`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, mimeType: FOLDER_MIME }) });
+    return r.json();
+  }
+  async function folderExists(id) {
+    try { const r = await api(`${API}/files/${id}?fields=id,trashed`); const j = await r.json(); return !j.trashed; }
+    catch (e) { if (e.code === 404) return false; throw e; }
+  }
+  async function ensureFolder() {
+    const name = folderName();
+    let id = local.get('folderId', null);
+    if (id && local.get('folderIdName', '') === name && await folderExists(id)) return id;
+    const f = (await findFolder(name)) || (await createFolder(name));
+    local.set('folderId', f.id); local.set('folderIdName', name);
+    return f.id;
+  }
+  async function listFolder(fid) {
+    const files = {}; let page = '';
+    do {
+      const q = `'${fid}' in parents and trashed=false`;
+      const r = await api(`${API}/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name)&pageSize=1000${page ? '&pageToken=' + page : ''}`);
+      const j = await r.json(); (j.files || []).forEach((f) => { files[f.name] = f.id; }); page = j.nextPageToken || '';
+    } while (page);
+    return files;
+  }
+  async function upload(fid, name, blob, existingId) {
+    if (existingId) {
+      await api(`${UP}/files/${existingId}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob });
+      return existingId;
+    }
+    const meta = { name, parents: [fid] };
+    const body = new FormData();
+    body.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+    body.append('file', blob);
+    const r = await api(`${UP}/files?uploadType=multipart&fields=id`, { method: 'POST', body });
+    return (await r.json()).id;
+  }
+  const download = (id) => api(`${API}/files/${id}?alt=media`);
+  const photoName = (id) => `foto-${id.replace(/[^\w-]/g, '_')}.jpg`;
+
+  async function doSync() {
+    const fid = await ensureFolder();
+    const files = await listFolder(fid);
+    let remote = null;
+    if (files[DATA_FILE]) { try { remote = await (await download(files[DATA_FILE])).json(); } catch { remote = null; } }
+    const before = S.doc;
+    const merged = mergeDocs(before, remote);
+
+    // Fotos: bajar las que son más nuevas en Drive, subir las más nuevas del teléfono, borrar las borradas.
+    for (const [id, p] of Object.entries(merged.photos)) {
+      const mine = before.photos[id], name = photoName(id);
+      if (p.del) {
+        if (await idb.get('photos', id)) { await idb.del('photos', id); setPhotoURL(id, null); }
+        if (files[name]) await api(`${API}/files/${files[name]}`, { method: 'DELETE' }).catch(() => {});
+        continue;
+      }
+      const haveLocal = !!(await idb.get('photos', id));
+      const remoteNewer = !mine || mine.del || (p.t > (mine.t || 0)) || !haveLocal;
+      if (remoteNewer && files[name]) {
+        const blob = await (await download(files[name])).blob();
+        await idb.put('photos', blob, id); setPhotoURL(id, blob);
+      } else if (haveLocal && (!files[name] || (remote?.photos?.[id]?.t || 0) < p.t)) {
+        files[name] = await upload(fid, name, await idb.get('photos', id), files[name]);
+      }
+    }
+
+    const changedLocal = !sameDoc(before, merged);
+    S.doc = merged;
+    await idb.put('meta', S.doc, 'doc');
+    if (!remote || !sameDoc(remote, merged)) {
+      const blob = new Blob([JSON.stringify({ ...merged, guardado: new Date().toISOString() })], { type: 'application/json' });
+      await upload(fid, DATA_FILE, blob, files[DATA_FILE]);
+    }
+    local.set('lastSync', now());
+    return changedLocal;
+  }
+
+  async function run({ interactive = false } = {}) {
+    if (!clientId()) { if (interactive) toast('Falta el ID de cliente de Google'); return; }
+    if (!interactive && !local.get('connected', false)) return;
+    if (!navigator.onLine) { setStatus('offline'); if (interactive) toast('Sin conexión'); return; }
+    if (running) { again = true; return running; }
+    running = (async () => {
+      try {
+        if (!token()) {
+          if (!interactive) { setStatus('login'); return; }
+          await login(local.get('connected', false) ? '' : 'consent');
+        }
+        setStatus('syncing');
+        const changed = await doSync();
+        setStatus('ok');
+        if (interactive) toast('Sincronizado con Drive');
+        if (changed) rerender(); else if (location.hash.startsWith('#/ajustes')) rerender();
+      } catch (e) {
+        if (e.code === 401 || e.message === 'login') { setStatus('login'); if (interactive) toast('No se pudo entrar en Google'); }
+        else if (!navigator.onLine) setStatus('offline');
+        else { setStatus('error'); if (interactive) toast('Error al sincronizar con Drive'); console.warn(e); }
+      } finally {
+        running = null;
+        if (again) { again = false; schedule(500); }
+      }
+    })();
+    return running;
+  }
+  function schedule(ms = 3000) {
+    if (!clientId() || !local.get('connected', false)) return;
+    clearTimeout(timer); timer = setTimeout(() => run(), ms);
+  }
+  function disconnect() {
+    const t = local.get('gtoken', null);
+    try { if (t && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(t.access, () => {}); } catch { /* nada */ }
+    local.del('gtoken'); local.set('connected', false); setStatus('idle'); toast('Drive desconectado');
+  }
+  function reset() { local.del('gtoken'); local.set('connected', false); gisPromise = null; setStatus('idle'); }
+
+  async function changeFolder(newName) {
+    const old = folderName();
+    if (!local.get('connected', false) || !token()) {
+      local.set('folderName', newName); local.del('folderId');
+      toast(`Carpeta: «${newName}». Se usará al conectar con Drive.`);
+      return;
+    }
+    try {
+      setStatus('syncing');
+      const existing = await findFolder(newName);
+      const oldId = local.get('folderId', null);
+      if (existing) {
+        if (!confirm(`Ya existe una carpeta «${newName}» en tu Drive. ¿Usarla? Se juntarán sus datos con los tuyos.`)) { setStatus('idle'); return; }
+        local.set('folderId', existing.id);
+      } else if (oldId && confirm(`¿Cambiar el nombre de la carpeta «${old}» a «${newName}» en tu Drive?\n\nAceptar: renombrar la carpeta.\nCancelar: crear una carpeta nueva con ese nombre.`)) {
+        await api(`${API}/files/${oldId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newName }) });
+      } else {
+        local.set('folderId', (await createFolder(newName)).id);
+      }
+      local.set('folderName', newName); local.set('folderIdName', newName);
+      await run({ interactive: true });
+    } catch (e) {
+      setStatus(e.code === 401 ? 'login' : 'error');
+      toast('No se pudo cambiar la carpeta');
+    }
+  }
+
+  return { run, schedule, state, setStatus, disconnect, reset, changeFolder };
+})();
+
+// ---------- Copia de seguridad (archivo) ----------
 async function exportBackup() {
   const photos = {};
   for (const k of await idb.keys('photos')) photos[k] = await blobToDataURL(await idb.get('photos', k));
-  const data = {
-    app: 'mi-recetario', exportado: new Date().toISOString(),
-    recipes: await idb.all('recipes'), photos,
-    favs: S.favs, hidden: S.hidden, videos: S.videos, sites: S.sites, saved: S.saved,
-  };
+  const data = { ...S.doc, exportado: new Date().toISOString(), photoData: photos };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `recetario-copia-${new Date().toISOString().slice(0, 10)}.json`;
@@ -509,10 +833,13 @@ async function importBackup(file) {
   try {
     const d = JSON.parse(await file.text());
     if (d.app !== 'mi-recetario') throw new Error();
-    if (!confirm('Se añadirán las recetas y fotos de la copia y se sustituirán tus vídeos, webs y favoritas. ¿Continuar?')) return;
-    for (const r of d.recipes || []) { await idb.put('recipes', r); S.user.set(r.id, r); }
-    for (const [k, v] of Object.entries(d.photos || {})) { const b = await (await fetch(v)).blob(); await idb.put('photos', b, k); setPhotoURL(k, b); }
-    for (const k of ['favs', 'hidden', 'videos', 'sites', 'saved']) if (d[k]) { S[k] = d[k]; store.set(k, d[k]); }
+    if (!confirm('Se juntarán los datos de la copia con los de este teléfono (gana lo más reciente). ¿Continuar?')) return;
+    const before = S.doc;
+    S.doc = mergeDocs(before, d);
+    for (const [k, v] of Object.entries(d.photoData || {})) {
+      if (S.doc.photos[k] === d.photos?.[k]) { const b = await (await fetch(v)).blob(); await idb.put('photos', b, k); setPhotoURL(k, b); }
+    }
+    await saveDoc();
     toast('Copia importada'); renderSettings();
   } catch { toast('Ese archivo no es una copia válida'); }
 }
@@ -547,9 +874,8 @@ function route() {
   const [, name, arg] = (location.hash || '#/recetas').split('/');
   const id = arg ? decodeURIComponent(arg) : null;
   ({ recetas: renderList, receta: () => renderDetail(id), nueva: () => renderForm(null), editar: () => renderForm(id), videos: renderVideos, webs: renderWebs, ajustes: renderSettings }[name] || renderList)();
-  if (name !== 'recetas') window.scrollTo(0, 0);
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 
 // ---------- Versión y actualizaciones ----------
 async function fetchVersion() {
@@ -562,12 +888,28 @@ async function checkForUpdate(manual = false) {
     const reg = await navigator.serviceWorker?.getRegistration();
     reg?.update().catch(() => {});
     const remote = await fetchVersion();
-    store.set('lastCheck', Date.now());
+    local.set('lastCheck', Date.now());
     if (S.version && remote.version !== S.version.version) {
       toast(`Nueva versión v${remote.version}. Actualizando…`, 4000);
       setTimeout(() => location.reload(), 1500);
     } else if (manual) { toast('Ya tienes la última versión'); renderSettings(); }
   } catch { if (manual) toast('Sin conexión: no se pudo comprobar'); }
+}
+
+// ---------- Migración desde la versión 1.0 ----------
+async function migrateV1(doc) {
+  const t = now();
+  const favs = local.get('favs', null), hidden = local.get('hidden', null);
+  const vids = local.get('videos', null), sts = local.get('sites', null), sav = local.get('saved', null);
+  if (favs) Object.entries(favs).forEach(([id, v]) => (doc.favs[id] = { id, v, t }));
+  if (hidden) hidden.forEach((id) => (doc.hidden[id] = { id, v: true, t }));
+  if (vids) { Object.keys(doc.videos).forEach((id) => (doc.videos[id] = { id, del: true, t })); vids.forEach((v, i) => (doc.videos[v.id] = { ...v, c: vids.length - i, t })); }
+  if (sts) { Object.keys(doc.sites).forEach((id) => (doc.sites[id] = { id, del: true, t })); sts.forEach((s, i) => (doc.sites[s.id] = { ...s, c: i, t })); }
+  if (sav) { Object.keys(doc.saved).forEach((id) => (doc.saved[id] = { id, del: true, t })); sav.forEach((l, i) => (doc.saved[l.id] = { ...l, c: sav.length - i, t })); }
+  for (const r of await idb.all('recipes').catch(() => [])) doc.recipes[r.id] = { ...r, t };
+  for (const k of await idb.keys('photos').catch(() => [])) doc.photos[k] = { id: k, t };
+  ['favs', 'hidden', 'videos', 'sites', 'saved'].forEach((k) => local.del(k));
+  return doc;
 }
 
 // ---------- Arranque ----------
@@ -578,29 +920,34 @@ async function init() {
       fetch('data/recetas.json').then((r) => r.json()),
     ]);
     S.version = ver; S.base = data.recipes;
-    if (!S.saved) { S.saved = data.links.map((l, i) => ({ id: 'l' + i, name: l.name, url: l.url })); store.set('saved', S.saved); }
     $('#version-badge').textContent = ver ? 'v' + ver.version : 'v?';
-    const userRecipes = await idb.all('recipes').catch(() => []);
-    userRecipes.forEach((r) => S.user.set(r.id, r));
+    let doc = await idb.get('meta', 'doc').catch(() => null);
+    if (!doc) { doc = seedDoc(emptyDoc(), data.links); doc = await migrateV1(doc); await idb.put('meta', doc, 'doc'); }
+    S.doc = seedDoc(doc, data.links);
     for (const k of await idb.keys('photos').catch(() => [])) setPhotoURL(k, await idb.get('photos', k));
   } catch (e) {
     view().innerHTML = `<div class="empty"><div class="big">⚠️</div>No se pudieron cargar las recetas. Comprueba la conexión y vuelve a abrir la app.</div>`;
     return;
   }
+  S.ready = true;
   route();
+  $('#sync-badge').onclick = () => (local.get('connected', false) ? Sync.run({ interactive: true }) : (location.hash = '#/ajustes'));
+  Sync.setStatus('idle');
+  Sync.run();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      // Solo recargar si ya había una versión anterior controlando la página.
       if (reloaded || !init.hadController) return; reloaded = true; location.reload();
     });
   }
   setTimeout(() => checkForUpdate(false), 3000);
   setInterval(() => checkForUpdate(false), 30 * 60 * 1000);
+  window.addEventListener('online', () => Sync.run());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
-      if (Date.now() - store.get('lastCheck', 0) > 5 * 60 * 1000) checkForUpdate(false);
+      if (Date.now() - local.get('lastCheck', 0) > 5 * 60 * 1000) checkForUpdate(false);
+      Sync.run();
     }
   });
 }
