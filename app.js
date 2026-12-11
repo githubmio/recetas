@@ -77,12 +77,6 @@ const DEFAULT_SITES = [
   ['s6', 'Cookpad', 'cookpad.com/es', '👩‍🍳'],
   ['s7', 'Recetas de Escándalo', 'recetasdeescandalo.com', '🥑'],
 ];
-const CAT_COLORS = {
-  'Arroces y pasta': ['#F7E1B5', '#EDC27A'], 'Carnes': ['#F3D2C4', '#E3A58C'], 'Pescados': ['#D6E6EE', '#A9C8D8'],
-  'Verduras': ['#DDE8CB', '#B8CF96'], 'Postres': ['#F5D9E2', '#E6AFC1'], 'Desayunos': ['#FBE8C8', '#F1CB8A'],
-  'Recetas antiguas': ['#E9DDCB', '#CDB797'], 'Salsas y entrantes': ['#F6D8C8', '#EAAE8E'], 'Masas y pizzas': ['#F3E3C3', '#DFC08A'],
-  'Entrantes': ['#F6D8C8', '#EAAE8E'],
-};
 const DEFAULT_FOLDER = 'Datos app Recetas';
 const COLLS = ['recipes', 'videos', 'sites', 'saved', 'favs', 'hidden', 'photos'];
 
@@ -142,13 +136,6 @@ const videos = () => live('videos').sort((a, b) => (b.c || 0) - (a.c || 0));
 const sites = () => live('sites').sort((a, b) => (a.c || 0) - (b.c || 0));
 const saved = () => live('saved').sort((a, b) => (b.c || 0) - (a.c || 0));
 
-function photoHTML(r, big = false) {
-  const src = S.photoURL.get(r.id) || r.photo;
-  if (src) return `<img src="${esc(src)}" alt="${esc(r.title)}" loading="lazy">`;
-  const [a, b] = CAT_COLORS[r.cat] || ['#F3D9C6', '#E9B9A0'];
-  return `<div class="ph${big ? ' big' : ''}" style="--ph:linear-gradient(135deg,${a},${b})">${esc(r.emoji || '🍽️')}</div>`;
-}
-
 // ---------- Fotos ----------
 function setPhotoURL(id, blob) {
   const old = S.photoURL.get(id); if (old) URL.revokeObjectURL(old);
@@ -178,100 +165,171 @@ function resizeImage(file, max) {
 }
 const blobToDataURL = (b) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
 
+// ---------- Iconos (trazo, 24×24) ----------
+const ICONS = {
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/>',
+  play: '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9.2 5 2.8-5 2.8z" fill="currentColor"/>',
+  globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.7 2.6 4 5.8 4 9.5s-1.3 6.9-4 9.5c-2.7-2.6-4-5.8-4-9.5s1.3-6.9 4-9.5z"/>',
+  more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  back: '<path d="M15 4.5 7.5 12l7.5 7.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+  camera: '<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2h5.8l1.6 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.8"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
+  cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .6-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18.5z"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  people: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.7 3.1-6 6.5-6s5.9 2.3 6.5 6"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.5c1.6.9 2.7 2.8 3 5.5"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
+};
+const ico = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+// ---------- Plato de loza (para recetas sin foto) ----------
+function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function plateSVG(seed, emoji, cls = '') {
+  const h = hash(seed), cx = 100, cy = 100, N = 12 + (h % 4) * 4, kind = (h >> 3) % 4, inner = (h >> 6) % 3;
+  const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)].map((v) => v.toFixed(1)).join(',');
+  let rim = '';
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 - Math.PI / 2, a2 = ((i + 0.5) / N) * Math.PI * 2 - Math.PI / 2, w = Math.PI / N;
+    if (kind === 0) rim += `<circle cx="${(cx + 81 * Math.cos(a)).toFixed(1)}" cy="${(cy + 81 * Math.sin(a)).toFixed(1)}" r="${(380 / N).toFixed(1)}"/>`;
+    else if (kind === 1) rim += `<path d="M${pt(92, a - w * 0.8)} L${pt(92, a + w * 0.8)} L${pt(70, a)}Z"/>`;
+    else if (kind === 2) rim += `<path d="M${pt(70, a)} L${pt(92, a)}" class="ln"/><circle cx="${(cx + 81 * Math.cos(a2)).toFixed(1)}" cy="${(cy + 81 * Math.sin(a2)).toFixed(1)}" r="2.6"/>`;
+    else rim += `<path d="M${pt(70, a - w)} Q${pt(96, a)} ${pt(70, a + w)}" class="ln"/>`;
+  }
+  const inn = inner === 0 ? '<circle cx="100" cy="100" r="62" class="ln" stroke-dasharray="2 5"/>'
+    : inner === 1 ? '<circle cx="100" cy="100" r="62" class="ln"/><circle cx="100" cy="100" r="57" class="ln thin"/>'
+      : '<circle cx="100" cy="100" r="60" class="ln" stroke-dasharray="9 4"/>';
+  return `<svg class="plate ${cls}" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="97" class="dish"/>
+    <circle cx="100" cy="100" r="95" class="ln"/><circle cx="100" cy="100" r="68" class="ln"/>
+    <g class="motif">${rim}</g>${inn}
+    ${emoji ? `<text x="100" y="101" text-anchor="middle" dominant-baseline="central" class="food">${esc(emoji)}</text>` : ''}
+  </svg>`;
+}
+function photoHTML(r, big = false) {
+  const src = S.photoURL.get(r.id) || r.photo;
+  if (src) return `<img src="${esc(src)}" alt="" loading="lazy">`;
+  return `<div class="ph${big ? ' big' : ''}">${plateSVG(r.id, r.emoji || '🍽️')}</div>`;
+}
+const starBadge = () => `<span class="sticker" title="Favorita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${'m12 2.2 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z'}"/></svg></span>`;
+const monogram = (name) => esc((String(name).match(/[\p{L}\p{N}]/u) || ['·'])[0].toUpperCase());
+
 // ---------- Vistas ----------
 const view = () => $('#view');
-function setTab(name) { $$('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === name)); }
+function setTab(name) {
+  $$('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === name));
+  document.body.dataset.view = name;
+}
 function rerender() { if (!S.ready) return; const y = window.scrollY; route(); window.scrollTo(0, y); }
 
 function renderList() {
   setTab('recetas');
   const cats = categories();
-  if (S.filter.cat !== 'Todas' && S.filter.cat !== '★' && !cats.includes(S.filter.cat)) S.filter.cat = 'Todas';
+  if (S.filter.cat !== 'Todas' && !cats.includes(S.filter.cat)) S.filter.cat = 'Todas';
+  const favs = recipes().filter(isFav).sort((a, b) => a.title.localeCompare(b.title, 'es'));
+  const total = recipes().length;
   view().innerHTML = `
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <h1>Recetas</h1>
-      <a class="btn primary small" href="#/nueva">＋ Nueva</a>
-    </div>
-    <label class="search"><span aria-hidden="true">🔍</span>
-      <input id="q" type="search" placeholder="Buscar receta o ingrediente…" value="${esc(S.filter.q)}" autocomplete="off">
-    </label>
-    <div class="chips" id="chips">
-      ${['Todas', '★', ...cats].map((c) => `<button class="chip${S.filter.cat === c ? ' on' : ''}" data-cat="${esc(c)}">${c === '★' ? '★ Favoritas' : esc(c)}</button>`).join('')}
-    </div>
-    <div class="count" id="count"></div>
-    <div class="grid" id="grid"></div>`;
+    <section class="home-hero">
+      ${plateSVG('recetario-hero', '', 'hero-plate')}
+      <h1 class="display">¿Qué cocinamos hoy?</h1>
+      <p class="lede">${total} recetas de casa, de la libreta y de las hojas con estrella.</p>
+      <label class="search big">${ico('search')}
+        <input id="q" type="search" placeholder="Busca una receta o un ingrediente" value="${esc(S.filter.q)}" autocomplete="off" enterkeyhint="search">
+      </label>
+    </section>
+    <section id="fav-sec" ${S.filter.q ? 'hidden' : ''}>
+      ${favs.length ? `<div class="sec-head"><h2>Favoritas</h2><span class="count">${favs.length}</span></div>
+      <div class="rail">${favs.map((r) => `
+        <a class="feature" href="#/receta/${encodeURIComponent(r.id)}">
+          <div class="feature-pic">${photoHTML(r)}</div>
+          <div class="feature-txt"><span class="feature-cat">${esc(r.cat || '')}</span><span class="feature-title">${esc(r.title)}</span></div>
+          ${starBadge()}
+        </a>`).join('')}</div>` : ''}
+    </section>
+    <section>
+      <div class="sec-head"><h2 id="list-title">Todas las recetas</h2><a class="pill-btn" href="#/nueva">${ico('plus')}Nueva receta</a></div>
+      <div class="chips" id="chips" role="tablist">
+        ${['Todas', ...cats].map((c) => `<button class="chip${S.filter.cat === c ? ' on' : ''}" data-cat="${esc(c)}" role="tab" aria-selected="${S.filter.cat === c}">${esc(c)}</button>`).join('')}
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>`;
   const draw = () => {
     const q = norm(S.filter.q).trim();
     let list = recipes();
-    if (S.filter.cat === '★') list = list.filter(isFav);
-    else if (S.filter.cat !== 'Todas') list = list.filter((r) => r.cat === S.filter.cat);
+    if (S.filter.cat !== 'Todas') list = list.filter((r) => r.cat === S.filter.cat);
     if (q) {
       const words = q.split(/\s+/);
-      list = list.filter((r) => {
-        const hay = norm([r.title, r.cat, ...(r.ingredients || [])].join(' '));
-        return words.every((w) => hay.includes(w));
-      });
+      list = list.filter((r) => words.every((w) => norm([r.title, r.cat, ...(r.ingredients || [])].join(' ')).includes(w)));
     }
-    list.sort((a, b) => (isFav(b) - isFav(a)) || a.title.localeCompare(b.title, 'es'));
-    $('#count').textContent = `${list.length} ${list.length === 1 ? 'receta' : 'recetas'}`;
+    list.sort((a, b) => a.title.localeCompare(b.title, 'es'));
+    $('#fav-sec').hidden = !!q;
+    $('#list-title').textContent = q ? `${list.length} ${list.length === 1 ? 'resultado' : 'resultados'}` : 'Todas las recetas';
     $('#grid').innerHTML = list.length ? list.map((r) => `
-      <a class="card" href="#/receta/${encodeURIComponent(r.id)}">
-        <div class="pic">${photoHTML(r)}${isFav(r) ? '<span class="fav">★</span>' : ''}</div>
-        <div class="body"><div class="t">${esc(r.title)}</div><div class="c">${esc(r.cat || '')}</div></div>
-      </a>`).join('') : `<div class="empty" style="grid-column:1/-1"><div class="big">🥄</div>No hay recetas que coincidan.</div>`;
+      <a class="tile" href="#/receta/${encodeURIComponent(r.id)}">
+        <div class="tile-pic">${photoHTML(r)}${isFav(r) ? starBadge() : ''}</div>
+        <span class="tile-title">${esc(r.title)}</span>
+        <span class="tile-cat">${esc(r.cat || '')}</span>
+      </a>`).join('') : `<div class="empty">${plateSVG('vacio', '🥄')}<p>No hay ninguna receta con «${esc(S.filter.q)}».</p><a class="pill-btn solid" href="#/webs">${ico('globe')}Buscarla en tus webs</a></div>`;
   };
   draw();
-  $('#q').addEventListener('input', (e) => { S.filter.q = e.target.value; draw(); });
+  $('#q').addEventListener('input', (e) => { S.filter.q = e.target.value; local.set('lastq', e.target.value); draw(); });
   $('#chips').addEventListener('click', (e) => {
     const b = e.target.closest('.chip'); if (!b) return;
     S.filter.cat = b.dataset.cat;
-    $$('.chip').forEach((c) => c.classList.toggle('on', c === b));
+    $$('.chip').forEach((c) => { c.classList.toggle('on', c === b); c.setAttribute('aria-selected', c === b); });
     draw();
   });
 }
 
 function renderDetail(id) {
-  setTab('recetas');
+  setTab('detalle');
   const r = getRecipe(id);
-  if (!r) { view().innerHTML = `<a class="back" href="#/recetas">‹ Recetas</a><div class="empty"><div class="big">🤷</div>Esta receta no existe.</div>`; return; }
+  if (!r) { view().innerHTML = `<div class="page-pad"><a class="back-link" href="#/recetas">${ico('back')}Recetas</a><div class="empty">${plateSVG('nada', '🤷')}<p>Esta receta ya no existe.</p></div></div>`; return; }
   const ideas = r.kind === 'ideas';
   const fav = isFav(r);
   const hasCustom = S.photoURL.has(r.id);
   const here = location.hash;
   const again = () => { if (location.hash === here) renderDetail(id); };
+  const nIng = (r.ingredients || []).length;
   view().innerHTML = `
-    <a class="back" href="#/recetas">‹ Recetas</a>
-    <div class="hero">${photoHTML(r, true)}</div>
-    <div class="detail-head">
-      <h1>${esc(r.title)}</h1>
-      <div class="meta">
-        ${r.cat ? `<span class="pill cat">${esc(r.cat)}</span>` : ''}
-        ${r.serves ? `<span class="pill">👥 ${esc(r.serves)}</span>` : ''}
-        ${r.time ? `<span class="pill">⏱ ${esc(r.time)}</span>` : ''}
+    <div class="detail-hero${(hasCustom || r.photo) ? '' : ' no-photo'}">
+      ${photoHTML(r, true)}
+      <a class="float-btn back" href="#/recetas" aria-label="Volver a recetas">${ico('back')}</a>
+      <button class="float-btn fav${fav ? ' on' : ''}" id="b-fav" aria-label="${fav ? 'Quitar de favoritas' : 'Añadir a favoritas'}" aria-pressed="${fav}">${ico('star')}</button>
+    </div>
+    <article class="sheet">
+      <span class="kicker">${esc(r.cat || 'Receta')}</span>
+      <h1 class="recipe-title">${esc(r.title)}</h1>
+      ${(r.serves || r.time) ? `<div class="facts">
+        ${r.serves ? `<span>${ico('people')}${esc(r.serves)}</span>` : ''}
+        ${r.time ? `<span>${ico('clock')}${esc(r.time)}</span>` : ''}
+      </div>` : ''}
+      <div class="tools">
+        <button class="tool" id="b-photo">${ico('camera')}<span>${hasCustom || r.photo ? 'Cambiar foto' : 'Añadir foto'}</span></button>
+        ${hasCustom ? `<button class="tool" id="b-unphoto">${ico('undo')}<span>Quitar foto</span></button>` : ''}
+        <button class="tool" id="b-wake" aria-pressed="false">${ico('sun')}<span>Pantalla fija</span></button>
+        <a class="tool" href="#/editar/${encodeURIComponent(r.id)}">${ico('pencil')}<span>Editar</span></a>
+        <button class="tool danger" id="b-del">${ico('trash')}<span>Borrar</span></button>
       </div>
-    </div>
-    <div class="actions">
-      <button class="btn${fav ? ' fav-on' : ''}" id="b-fav">${fav ? '★ Favorita' : '☆ Favorita'}</button>
-      <button class="btn" id="b-photo">📷 ${hasCustom || r.photo ? 'Cambiar foto' : 'Añadir foto'}</button>
-      ${hasCustom ? '<button class="btn" id="b-unphoto">↩︎ Quitar mi foto</button>' : ''}
-      <button class="btn" id="b-wake">🔆 Pantalla encendida</button>
-      <a class="btn" href="#/editar/${encodeURIComponent(r.id)}">✏️ Editar</a>
-      <button class="btn danger" id="b-del">🗑 Borrar</button>
-    </div>
-    <input type="file" id="f-photo" accept="image/*" hidden>
-    ${(r.ingredients || []).length ? `
-      <h2>${ideas ? 'Ideas' : 'Ingredientes'}</h2>
-      <ul class="ingredients">${r.ingredients.map((x, i) => ideas ? `<li><label><span>${esc(x)}</span></label></li>` : `<li><label><input type="checkbox" id="i${i}"><span>${esc(x)}</span></label></li>`).join('')}</ul>` : ''}
-    ${(r.steps || []).length ? `
-      <h2>Preparación</h2>
-      <p class="note" style="margin:-4px 0 10px">Toca un paso para marcarlo como hecho.</p>
-      <ol class="steps">${r.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-    ${r.tips ? `<div class="tip"><b>Truco:</b> ${esc(r.tips)}</div>` : ''}
-    ${r.source ? `<p style="margin-top:16px"><a href="${esc(r.source)}" target="_blank" rel="noopener">🔗 Ver receta en la web de origen</a></p>` : ''}
-    ${(r.pages || []).length ? `
-      <h2>Receta original</h2>
-      <div class="pages">${r.pages.map((p, i) => `<button data-src="${esc(p)}" aria-label="Página ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
-  `;
+      <input type="file" id="f-photo" accept="image/*" hidden>
+      ${nIng ? `
+        <div class="block-head"><h2>${ideas ? 'Ideas' : 'Ingredientes'}</h2>${ideas ? '' : `<span class="count" id="ing-count">0 de ${nIng}</span>`}</div>
+        <ul class="ingredients${ideas ? ' ideas' : ''}">${r.ingredients.map((x, i) => ideas ? `<li><span>${esc(x)}</span></li>` : `<li><label><input type="checkbox" id="i${i}"><span class="box">${ico('check')}</span><span class="txt">${esc(x)}</span></label></li>`).join('')}</ul>` : ''}
+      ${(r.steps || []).length ? `
+        <div class="block-head"><h2>Preparación</h2><span class="count">Toca un paso al terminarlo</span></div>
+        <ol class="steps">${r.steps.map((s, i) => `<li><span class="num">${i + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>` : ''}
+      ${r.tips ? `<aside class="tip"><b>Truco</b><p>${esc(r.tips)}</p></aside>` : ''}
+      ${r.source ? `<a class="source" href="${esc(r.source)}" target="_blank" rel="noopener">${ico('external')}Ver la receta en la web de origen</a>` : ''}
+      ${(r.pages || []).length ? `
+        <div class="block-head"><h2>La hoja original</h2></div>
+        <div class="papers">${r.pages.map((p, i) => `<button data-src="${esc(p)}" aria-label="Ver página ${i + 1} de la receta original" style="--tilt:${i % 2 ? 2.2 : -2.4}deg"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+    </article>`;
   $('#b-fav').onclick = async () => {
     const v = !isFav(r); await setFlag('favs', r.id, v);
     toast(v ? 'Añadida a favoritas' : 'Quitada de favoritas');
@@ -281,7 +339,7 @@ function renderDetail(id) {
   $('#f-photo').onchange = async (e) => {
     const file = e.target.files[0]; if (!file) return;
     try { await savePhoto(r.id, await resizeImage(file, 1100)); toast('Foto guardada'); again(); }
-    catch { toast('No se pudo leer la imagen'); }
+    catch { toast('No se pudo leer la imagen. Prueba con otra foto.'); }
   };
   const un = $('#b-unphoto');
   if (un) un.onclick = async () => { await deletePhoto(r.id); toast('Foto quitada'); again(); };
@@ -292,11 +350,13 @@ function renderDetail(id) {
     const isBase = S.base.some((b) => b.id === r.id);
     if (isBase) { if (S.doc.recipes[r.id]) S.doc.recipes[r.id] = { id: r.id, del: true, t: now() }; await setFlag('hidden', r.id, true); }
     else await removeItem('recipes', r.id);
-    toast(isBase ? 'Receta borrada (puedes restaurarla en «Más»)' : 'Receta borrada');
+    toast(isBase ? 'Receta borrada. Puedes recuperarla en «Más».' : 'Receta borrada');
     location.hash = '#/recetas';
   };
+  const ic = $('#ing-count');
+  if (ic) $$('.ingredients input').forEach((cb) => cb.addEventListener('change', () => { ic.textContent = `${$$('.ingredients input:checked').length} de ${nIng}`; }));
   $$('.steps li').forEach((li) => li.addEventListener('click', () => li.classList.toggle('done')));
-  $$('.pages button').forEach((b) => b.addEventListener('click', () => openViewer(b.dataset.src)));
+  $$('.papers button').forEach((b) => b.addEventListener('click', () => openViewer(b.dataset.src)));
 }
 
 function renderForm(id) {
@@ -306,25 +366,27 @@ function renderForm(id) {
   const cats = categories();
   const back = r ? '#/receta/' + encodeURIComponent(r.id) : '#/recetas';
   view().innerHTML = `
-    <a class="back" href="${back}">‹ Volver</a>
-    <h1>${r ? 'Editar receta' : 'Nueva receta'}</h1>
-    <form id="form" class="panel" style="margin-top:14px" autocomplete="off">
-      <label class="field"><span>Nombre</span><input type="text" name="title" required value="${esc(r?.title)}" placeholder="Ej.: Tortilla de patatas"></label>
-      <label class="field"><span>Categoría</span>
-        <input type="text" name="cat" list="cats" value="${esc(r?.cat || '')}" placeholder="Elige o escribe una nueva">
-        <datalist id="cats">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
-      </label>
-      <div class="row" style="gap:10px">
-        <label class="field" style="flex:1;min-width:140px"><span>Raciones <small>(opcional)</small></span><input type="text" name="serves" value="${esc(r?.serves || '')}" placeholder="4 personas"></label>
-        <label class="field" style="flex:1;min-width:140px"><span>Tiempo <small>(opcional)</small></span><input type="text" name="time" value="${esc(r?.time || '')}" placeholder="30 min"></label>
-      </div>
-      <label class="field"><span>Ingredientes <small>(uno por línea)</small></span><textarea name="ingredients" placeholder="4 huevos&#10;500 g de patatas">${esc((r?.ingredients || []).join('\n'))}</textarea></label>
-      <label class="field"><span>Pasos <small>(uno por línea)</small></span><textarea name="steps" style="min-height:160px" placeholder="Pela y corta las patatas.&#10;Fríelas a fuego medio.">${esc((r?.steps || []).join('\n'))}</textarea></label>
-      <label class="field"><span>Truco o nota <small>(opcional)</small></span><input type="text" name="tips" value="${esc(r?.tips || '')}"></label>
-      <label class="field"><span>Enlace de origen <small>(opcional)</small></span><input type="url" name="source" value="${esc(r?.source || '')}" placeholder="https://…"></label>
-      ${r ? '' : `<label class="field"><span>Foto del plato <small>(opcional)</small></span><input type="file" name="photo" accept="image/*"></label>`}
-      <div class="row end"><a class="btn ghost" href="${back}">Cancelar</a><button class="btn primary" type="submit">Guardar</button></div>
-    </form>`;
+    <div class="page-pad">
+      <a class="back-link" href="${back}">${ico('back')}${r ? 'Volver a la receta' : 'Recetas'}</a>
+      <h1 class="page-title">${r ? 'Editar receta' : 'Nueva receta'}</h1>
+      <form id="form" class="form" autocomplete="off">
+        <label class="field"><span>Nombre</span><input type="text" name="title" required value="${esc(r?.title)}" placeholder="Tortilla de patatas"></label>
+        <label class="field"><span>Categoría</span>
+          <input type="text" name="cat" list="cats" value="${esc(r?.cat || '')}" placeholder="Elige una o escribe otra">
+          <datalist id="cats">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
+        </label>
+        <div class="two">
+          <label class="field"><span>Raciones</span><input type="text" name="serves" value="${esc(r?.serves || '')}" placeholder="4 personas"></label>
+          <label class="field"><span>Tiempo</span><input type="text" name="time" value="${esc(r?.time || '')}" placeholder="30 min"></label>
+        </div>
+        <label class="field"><span>Ingredientes</span><small>Uno por línea</small><textarea name="ingredients" placeholder="4 huevos&#10;500 g de patatas">${esc((r?.ingredients || []).join('\n'))}</textarea></label>
+        <label class="field"><span>Pasos</span><small>Uno por línea, en orden</small><textarea name="steps" class="tall" placeholder="Pela y corta las patatas.&#10;Fríelas a fuego medio.">${esc((r?.steps || []).join('\n'))}</textarea></label>
+        <label class="field"><span>Truco o nota</span><input type="text" name="tips" value="${esc(r?.tips || '')}"></label>
+        <label class="field"><span>Enlace de origen</span><input type="url" name="source" value="${esc(r?.source || '')}" placeholder="https://…"></label>
+        ${r ? '' : `<label class="field"><span>Foto del plato</span><input type="file" name="photo" accept="image/*"></label>`}
+        <div class="form-actions"><a class="pill-btn" href="${back}">Cancelar</a><button class="pill-btn solid" type="submit">${r ? 'Guardar cambios' : 'Guardar receta'}</button></div>
+      </form>
+    </div>`;
   $('#form').onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -339,9 +401,9 @@ function renderForm(id) {
     await putItem('recipes', data);
     const file = f.get('photo');
     if (file && file.size) {
-      try { await savePhoto(data.id, await resizeImage(file, 1100)); } catch { toast('La foto no se pudo guardar'); }
+      try { await savePhoto(data.id, await resizeImage(file, 1100)); } catch { toast('La receta se guardó, pero la foto no. Prueba a añadirla de nuevo.'); }
     }
-    toast('Receta guardada');
+    toast(r ? 'Cambios guardados' : 'Receta guardada');
     location.hash = '#/receta/' + encodeURIComponent(data.id);
   };
 }
@@ -354,29 +416,35 @@ function ytId(url) {
 function renderVideos() {
   setTab('videos');
   view().innerHTML = `
-    <h1>Vídeos</h1>
-    <p class="sub">Tus vídeos de recetas. Se abren en YouTube.</p>
-    <details class="panel" style="margin:16px 0" id="add-video">
-      <summary>Añadir vídeo</summary>
-      <form id="vform" autocomplete="off">
-        <label class="field"><span>Enlace</span><input type="url" name="url" required placeholder="https://youtu.be/…"></label>
-        <label class="field"><span>Nombre</span><input type="text" name="title" required placeholder="Ej.: Croquetas de la abuela"></label>
-        <div class="row end"><button class="btn primary" type="submit">Guardar vídeo</button></div>
-      </form>
-    </details>
-    <div class="list" id="vlist"></div>`;
+    <div class="page-pad">
+      <h1 class="page-title">Vídeos</h1>
+      <p class="lede">Recetas para ver paso a paso. Se abren en YouTube.</p>
+      <details class="adder" id="add-video">
+        <summary>${ico('plus')}Añadir un vídeo</summary>
+        <form id="vform" class="form" autocomplete="off">
+          <label class="field"><span>Enlace de YouTube</span><input type="url" name="url" required placeholder="https://youtu.be/…"></label>
+          <label class="field"><span>Nombre</span><input type="text" name="title" required placeholder="Croquetas de la abuela"></label>
+          <div class="form-actions"><button class="pill-btn solid" type="submit">Guardar vídeo</button></div>
+        </form>
+      </details>
+      <div class="videos" id="vlist"></div>
+    </div>`;
   const draw = () => {
+    if (!$('#vlist')) return;
     const vs = videos();
     $('#vlist').innerHTML = vs.length ? vs.map((v) => {
       const yid = ytId(v.url);
-      return `<div class="item">
-        <a class="video-link" href="${esc(v.url)}" target="_blank" rel="noopener">
-          <div class="thumb">${yid ? `<img src="https://i.ytimg.com/vi/${yid}/hqdefault.jpg" alt="" loading="lazy">` : ''}</div>
-          <div class="grow"><div class="name">${esc(v.title)}</div><div class="url">${esc(v.url.replace(/^https?:\/\//, ''))}</div></div>
+      return `<div class="video">
+        <a href="${esc(v.url)}" target="_blank" rel="noopener" class="video-pic">
+          ${yid ? `<img src="https://i.ytimg.com/vi/${yid}/hqdefault.jpg" alt="" loading="lazy">` : plateSVG(v.id, '🎬')}
+          <span class="play">${ico('play')}</span>
         </a>
-        <button class="icon-btn" data-del="${esc(v.id)}" aria-label="Borrar vídeo">🗑</button>
+        <div class="video-row">
+          <a href="${esc(v.url)}" target="_blank" rel="noopener" class="video-title">${esc(v.title)}</a>
+          <button class="icon-btn" data-del="${esc(v.id)}" aria-label="Borrar el vídeo ${esc(v.title)}">${ico('trash')}</button>
+        </div>
       </div>`;
-    }).join('') : `<div class="empty"><div class="big">🎬</div>No tienes vídeos guardados.</div>`;
+    }).join('') : `<div class="empty">${plateSVG('sinvideo', '🎬')}<p>Aún no hay vídeos. Añade el primero con el botón de arriba.</p></div>`;
   };
   draw();
   $('#vlist').addEventListener('click', async (e) => {
@@ -391,7 +459,7 @@ function renderVideos() {
     let url = f.url.value.trim();
     const yid = ytId(url); if (yid) url = 'https://youtu.be/' + yid;
     await putItem('videos', { id: uid(), title: f.title.value.trim(), url, c: now() });
-    e.target.reset(); $('#add-video').open = false; draw(); toast('Vídeo guardado');
+    e.target.reset(); if ($('#add-video')) $('#add-video').open = false; draw(); toast('Vídeo guardado');
   };
 }
 
@@ -407,63 +475,67 @@ function siteHome(site) {
   if (a.includes('{q}')) { try { return new URL(a.replace('{q}', '')).origin; } catch { return a; } }
   return /^https?:\/\//.test(a) ? a : 'https://' + a;
 }
+const shortAddr = (a) => a.replace(/^https?:\/\/(www\.)?/, '').replace(/[/?].*$/, '');
 function renderWebs() {
   setTab('webs');
   view().innerHTML = `
-    <h1>Webs de recetas</h1>
-    <p class="sub">Escribe qué quieres cocinar y elige dónde buscar.</p>
-    <label class="search" style="margin-top:14px"><span aria-hidden="true">🔍</span>
-      <input id="wq" type="search" placeholder="Ej.: lentejas con chorizo" value="${esc(local.get('lastq', ''))}" autocomplete="off" enterkeyhint="search">
-    </label>
-    <h2>Buscar en…</h2>
-    <div class="list" id="slist"></div>
-    <details class="panel" style="margin-top:12px" id="add-site">
-      <summary>Añadir web</summary>
-      <form id="sform" autocomplete="off">
-        <input type="hidden" name="sid">
-        <label class="field"><span>Nombre</span><input type="text" name="name" required placeholder="Ej.: Karlos Arguiñano"></label>
-        <label class="field"><span>Dirección de la web</span><input type="text" name="addr" required placeholder="hogarmania.com" inputmode="url">
-          <small class="note">Basta con la dirección (ej. <b>hogarmania.com</b>); la búsqueda se hace con Google dentro de esa web. Si la web tiene su propio buscador, puedes pegar su enlace de búsqueda poniendo <b>{q}</b> donde va el texto.</small></label>
-        <div class="row end"><button class="btn ghost" type="reset" id="sreset">Cancelar</button><button class="btn primary" type="submit">Guardar web</button></div>
-      </form>
-    </details>
-    <h2>Enlaces guardados</h2>
-    <div class="list" id="llist"></div>
-    <details class="panel" style="margin-top:12px" id="add-link">
-      <summary>Guardar enlace</summary>
-      <form id="lform" autocomplete="off">
-        <label class="field"><span>Nombre</span><input type="text" name="name" required placeholder="Ej.: Bizcocho de la tía"></label>
-        <label class="field"><span>Enlace</span><input type="url" name="url" required placeholder="https://…"></label>
-        <div class="row end"><button class="btn primary" type="submit">Guardar enlace</button></div>
-      </form>
-    </details>`;
+    <div class="page-pad">
+      <h1 class="page-title">Buscar en tus webs</h1>
+      <p class="lede">Escribe qué te apetece y toca la web donde quieras buscarlo.</p>
+      <label class="search big">${ico('search')}
+        <input id="wq" type="search" placeholder="Lentejas con chorizo" value="${esc(local.get('lastq', ''))}" autocomplete="off" enterkeyhint="search">
+      </label>
+      <div class="sites" id="slist"></div>
+      <details class="adder" id="add-site">
+        <summary>${ico('plus')}<span id="site-sum">Añadir una web</span></summary>
+        <form id="sform" class="form" autocomplete="off">
+          <input type="hidden" name="sid">
+          <label class="field"><span>Nombre</span><input type="text" name="name" required placeholder="Karlos Arguiñano"></label>
+          <label class="field"><span>Dirección</span><small>Basta con la dirección, por ejemplo hogarmania.com. Si la web tiene buscador propio, pega su enlace de búsqueda con {q} donde va el texto.</small><input type="text" name="addr" required placeholder="hogarmania.com" inputmode="url"></label>
+          <div class="form-actions"><button class="pill-btn" type="reset" id="sreset">Cancelar</button><button class="pill-btn solid" type="submit">Guardar web</button></div>
+        </form>
+      </details>
+      <div class="sec-head"><h2>Enlaces guardados</h2></div>
+      <div class="links" id="llist"></div>
+      <details class="adder" id="add-link">
+        <summary>${ico('plus')}Guardar un enlace</summary>
+        <form id="lform" class="form" autocomplete="off">
+          <label class="field"><span>Nombre</span><input type="text" name="name" required placeholder="Bizcocho de la tía"></label>
+          <label class="field"><span>Enlace</span><input type="url" name="url" required placeholder="https://…"></label>
+          <div class="form-actions"><button class="pill-btn solid" type="submit">Guardar enlace</button></div>
+        </form>
+      </details>
+    </div>`;
   const q = () => $('#wq').value.trim();
   const drawSites = () => {
+    if (!$('#slist')) return;
     const ss = sites();
     $('#slist').innerHTML = ss.length ? ss.map((s) => `
-      <div class="item">
-        <div class="site-ico">${esc(s.icon || '🔗')}</div>
-        <div class="grow linkbtn" role="button" tabindex="0" data-go="${esc(s.id)}">
-          <div class="name">${esc(s.name)}</div><div class="url">${esc(s.addr.replace(/^https?:\/\//, ''))}</div>
-        </div>
-        <button class="icon-btn" data-edit="${esc(s.id)}" aria-label="Editar">✏️</button>
-        <button class="icon-btn" data-del="${esc(s.id)}" aria-label="Borrar">🗑</button>
-      </div>`).join('') : `<div class="empty">No tienes webs. Añade una abajo.</div>`;
+      <div class="site">
+        <button class="site-go" data-go="${esc(s.id)}">
+          <span class="mono" style="--h:${hash(s.id) % 360}">${monogram(s.name)}</span>
+          <span class="site-txt"><span class="site-name">${esc(s.name)}</span><span class="site-addr">${esc(shortAddr(s.addr))}</span></span>
+          ${ico('search', 'go')}
+        </button>
+        <button class="icon-btn" data-edit="${esc(s.id)}" aria-label="Editar ${esc(s.name)}">${ico('pencil')}</button>
+        <button class="icon-btn" data-del="${esc(s.id)}" aria-label="Quitar ${esc(s.name)}">${ico('trash')}</button>
+      </div>`).join('') : `<div class="empty"><p>No tienes webs guardadas. Añade una aquí debajo.</p></div>`;
   };
   const drawLinks = () => {
+    if (!$('#llist')) return;
     const ls = saved();
     $('#llist').innerHTML = ls.length ? ls.map((l) => `
-      <div class="item">
-        <div class="site-ico">🔗</div>
-        <a class="grow" href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;min-width:0">
-          <div class="name">${esc(l.name)}</div><div class="url">${esc(l.url.replace(/^https?:\/\//, ''))}</div>
+      <div class="site">
+        <a class="site-go" href="${esc(l.url)}" target="_blank" rel="noopener">
+          <span class="mono link">${ico('link')}</span>
+          <span class="site-txt"><span class="site-name">${esc(l.name)}</span><span class="site-addr">${esc(shortAddr(l.url))}</span></span>
         </a>
-        <button class="icon-btn" data-ldel="${esc(l.id)}" aria-label="Borrar">🗑</button>
-      </div>`).join('') : `<div class="empty">No hay enlaces guardados.</div>`;
+        <button class="icon-btn" data-ldel="${esc(l.id)}" aria-label="Borrar ${esc(l.name)}">${ico('trash')}</button>
+      </div>`).join('') : `<div class="empty"><p>No hay enlaces guardados.</p></div>`;
   };
   drawSites(); drawLinks();
   $('#wq').addEventListener('input', () => local.set('lastq', q()));
-  $('#wq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); toast('Ahora elige una web'); } });
+  $('#wq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); toast('Ahora toca la web donde quieres buscar'); } });
   $('#slist').addEventListener('click', async (e) => {
     const go = e.target.closest('[data-go]'), ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
     if (go) {
@@ -472,7 +544,7 @@ function renderWebs() {
     } else if (ed) {
       const s = S.doc.sites[ed.dataset.edit]; const f = $('#sform').elements;
       f.sid.value = s.id; f.name.value = s.name; f.addr.value = s.addr;
-      $('#add-site').open = true; $('#add-site summary').textContent = 'Editar web'; f.name.focus();
+      $('#add-site').open = true; $('#site-sum').textContent = 'Editar web'; f.name.focus();
     } else if (del) {
       const s = S.doc.sites[del.dataset.del];
       if (!confirm(`¿Quitar «${s.name}» de tus webs?`)) return;
@@ -486,10 +558,10 @@ function renderWebs() {
     if (id) await putItem('sites', { ...S.doc.sites[id], ...data });
     else await putItem('sites', { id: uid(), icon: '🔗', c: now(), ...data });
     form.reset(); f.sid.value = '';
-    $('#add-site').open = false; $('#add-site summary').textContent = 'Añadir web';
+    if ($('#add-site')) { $('#add-site').open = false; $('#site-sum').textContent = 'Añadir una web'; }
     drawSites(); toast('Web guardada');
   };
-  $('#sreset').onclick = () => { $('#sform').elements.sid.value = ''; $('#add-site').open = false; $('#add-site summary').textContent = 'Añadir web'; };
+  $('#sreset').onclick = () => { $('#sform').elements.sid.value = ''; $('#add-site').open = false; $('#site-sum').textContent = 'Añadir una web'; };
   $('#llist').addEventListener('click', async (e) => {
     const d = e.target.closest('[data-ldel]'); if (!d) return;
     const l = S.doc.saved[d.dataset.ldel];
@@ -499,7 +571,7 @@ function renderWebs() {
   $('#lform').onsubmit = async (e) => {
     e.preventDefault(); const f = e.target.elements;
     await putItem('saved', { id: uid(), name: f.name.value.trim(), url: f.url.value.trim(), c: now() });
-    e.target.reset(); $('#add-link').open = false; drawLinks(); toast('Enlace guardado');
+    e.target.reset(); if ($('#add-link')) $('#add-link').open = false; drawLinks(); toast('Enlace guardado');
   };
 }
 
@@ -510,64 +582,66 @@ function renderSettings() {
   const hiddenList = S.base.filter((b) => S.doc.hidden[b.id]?.v);
   const st = Sync.state();
   view().innerHTML = `
-    <h1>Más</h1>
+    <div class="page-pad">
+      <h1 class="page-title">Más</h1>
 
-    <h2>Google Drive</h2>
-    <div class="panel" id="drive-panel">
-      ${!st.clientId ? `
-        <p style="margin-top:0">Para guardar tus cambios en tu Drive, la app necesita un <b>ID de cliente de Google</b> (se crea una sola vez; los pasos están en el archivo LEEME.md).</p>
-        <form id="cidform" autocomplete="off">
-          <label class="field"><span>ID de cliente de Google</span><input type="text" name="cid" placeholder="123456-abc.apps.googleusercontent.com" required></label>
-          <div class="row end"><button class="btn primary" type="submit">Guardar</button></div>
-        </form>` : `
-        <dl class="kv" style="margin-bottom:12px">
-          <dt>Estado</dt><dd id="drive-status">${esc(st.label)}</dd>
-          <dt>Carpeta</dt><dd>📁 ${esc(st.folder)}</dd>
-          <dt>Última sincr.</dt><dd>${fmtDate(st.lastSync)}</dd>
-        </dl>
-        <div class="row">
-          <button class="btn primary" id="b-sync">${st.connected ? '🔄 Sincronizar ahora' : '🔗 Conectar con Google Drive'}</button>
-          ${st.connected ? '<button class="btn ghost" id="b-disc">Desconectar</button>' : ''}
-        </div>
-        <form id="folderform" autocomplete="off" style="margin-top:16px">
-          <label class="field"><span>Nombre de la carpeta en Drive</span><input type="text" name="folder" value="${esc(st.folder)}" required></label>
-          <div class="row end"><button class="btn" type="submit">Cambiar carpeta</button></div>
-        </form>
-        <p class="note" style="margin:0">Se guardan en Drive tus recetas nuevas y editadas, tus fotos, favoritas, vídeos, webs y enlaces. Los cambios se sincronizan solos mientras estés conectada y con internet.</p>
-        <details style="margin-top:10px"><summary class="note" style="cursor:pointer">ID de cliente de Google</summary>
-          <form id="cidform" autocomplete="off" style="margin-top:8px">
-            <input type="text" name="cid" value="${esc(st.clientId)}" ${st.fromConfig ? 'readonly' : ''}>
-            ${st.fromConfig ? '<p class="note">Configurado en config.js.</p>' : '<div class="row end" style="margin-top:8px"><button class="btn small" type="submit">Guardar</button></div>'}
+      <section class="group">
+        <h2>${ico('cloud')}Google Drive</h2>
+        <div id="drive-panel">
+        ${!st.clientId ? `
+          <p class="note">Para guardar tus cambios en Drive, la app necesita un ID de cliente de Google. Se crea una sola vez; los pasos están en el archivo LEEME.md.</p>
+          <form id="cidform" class="form" autocomplete="off">
+            <label class="field"><span>ID de cliente de Google</span><input type="text" name="cid" placeholder="123456-abc.apps.googleusercontent.com" required></label>
+            <div class="form-actions"><button class="pill-btn solid" type="submit">Guardar ID</button></div>
+          </form>` : `
+          <dl class="rows">
+            <div><dt>Estado</dt><dd id="drive-status">${esc(st.label)}</dd></div>
+            <div><dt>Carpeta</dt><dd>${esc(st.folder)}</dd></div>
+            <div><dt>Última sincronización</dt><dd>${fmtDate(st.lastSync)}</dd></div>
+          </dl>
+          <div class="form-actions start">
+            <button class="pill-btn solid" id="b-sync">${st.connected ? 'Sincronizar ahora' : 'Conectar con Google Drive'}</button>
+            ${st.connected ? '<button class="pill-btn" id="b-disc">Desconectar</button>' : ''}
+          </div>
+          <form id="folderform" class="form inline" autocomplete="off">
+            <label class="field"><span>Carpeta de Drive</span><input type="text" name="folder" value="${esc(st.folder)}" required></label>
+            <button class="pill-btn" type="submit">Cambiar carpeta</button>
           </form>
-        </details>`}
-    </div>
+          <p class="note">En Drive se guardan tus recetas nuevas y editadas, las fotos, las favoritas, los vídeos, las webs y los enlaces. Se sincroniza sola mientras estás conectada y con internet.</p>
+          <details class="mini"><summary>ID de cliente de Google</summary>
+            <form id="cidform" class="form" autocomplete="off">
+              <input type="text" name="cid" value="${esc(st.clientId)}" ${st.fromConfig ? 'readonly' : ''} aria-label="ID de cliente de Google">
+              ${st.fromConfig ? '<p class="note">Configurado en config.js.</p>' : '<div class="form-actions"><button class="pill-btn" type="submit">Guardar ID</button></div>'}
+            </form>
+          </details>`}
+        </div>
+      </section>
 
-    <h2>Versión</h2>
-    <div class="panel">
-      <dl class="kv">
-        <dt>Versión</dt><dd>v${esc(v.version || '?')}</dd>
-        <dt>Publicada</dt><dd>${esc(v.fecha || '—')}</dd>
-        <dt>Comprobada</dt><dd>${fmtDate(local.get('lastCheck', null))}</dd>
-      </dl>
-      ${(v.notas || []).length ? `<p style="margin:12px 0 0;font-weight:600">Novedades</p><ul class="changelog">${v.notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-      <p class="note" style="margin-top:12px">La app se actualiza sola cuando hay una versión nueva en GitHub (al abrirla con internet).</p>
-      <button class="btn" id="b-check">🔄 Buscar actualización ahora</button>
-    </div>
+      <section class="group">
+        <h2>Versión ${esc(v.version || '?')}</h2>
+        <dl class="rows">
+          <div><dt>Publicada</dt><dd>${esc(v.fecha || '—')}</dd></div>
+          <div><dt>Comprobada</dt><dd>${fmtDate(local.get('lastCheck', null))}</dd></div>
+        </dl>
+        ${(v.notas || []).length ? `<ul class="changelog">${v.notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+        <p class="note">La app se actualiza sola cuando hay una versión nueva en GitHub y la abres con internet.</p>
+        <div class="form-actions start"><button class="pill-btn" id="b-check">Buscar actualización</button></div>
+      </section>
 
-    <h2>Copia de seguridad</h2>
-    <div class="panel">
-      <p class="note" style="margin-top:0">Además de Drive, puedes descargar una copia en un archivo o recuperar una.</p>
-      <div class="row"><button class="btn" id="b-export">⬇️ Exportar copia</button><button class="btn" id="b-import">⬆️ Importar copia</button></div>
-      <input type="file" id="f-import" accept="application/json,.json" hidden>
-    </div>
+      <section class="group">
+        <h2>Copia en un archivo</h2>
+        <p class="note">Además de Drive, puedes descargar una copia de tus datos o recuperar una.</p>
+        <div class="form-actions start"><button class="pill-btn" id="b-export">Descargar copia</button><button class="pill-btn" id="b-import">Recuperar copia</button></div>
+        <input type="file" id="f-import" accept="application/json,.json" hidden>
+      </section>
 
-    ${hiddenList.length ? `<h2>Recetas borradas</h2><div class="list">${hiddenList.map((r) => `
-      <div class="item"><div class="grow"><div class="name">${esc(r.title)}</div></div><button class="btn small" data-restore="${esc(r.id)}">Restaurar</button></div>`).join('')}</div>` : ''}
+      ${hiddenList.length ? `<section class="group"><h2>Recetas borradas</h2><div class="links">${hiddenList.map((r) => `
+        <div class="site"><span class="site-go static"><span class="site-txt"><span class="site-name">${esc(r.title)}</span></span></span><button class="pill-btn" data-restore="${esc(r.id)}">Recuperar</button></div>`).join('')}</div></section>` : ''}
 
-    <h2>Instalar en el móvil</h2>
-    <div class="panel note">
-      <p style="margin-top:0"><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar aplicación».</p>
-      <p style="margin-bottom:0"><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>
+      <section class="group">
+        <h2>Instalar en el móvil</h2>
+        <p class="note"><b>Android (Chrome):</b> menú ⋮ y «Instalar aplicación».<br><b>iPhone (Safari):</b> botón Compartir y «Añadir a pantalla de inicio».</p>
+      </section>
     </div>`;
 
   const cid = $('#cidform');
@@ -590,7 +664,7 @@ function renderSettings() {
   $('#b-import').onclick = () => $('#f-import').click();
   $('#f-import').onchange = (e) => e.target.files[0] && importBackup(e.target.files[0]);
   $$('[data-restore]').forEach((b) => b.onclick = async () => {
-    await setFlag('hidden', b.dataset.restore, false); toast('Receta restaurada'); renderSettings();
+    await setFlag('hidden', b.dataset.restore, false); toast('Receta recuperada'); renderSettings();
   });
 }
 
@@ -623,12 +697,12 @@ const Sync = (() => {
     status = s;
     const b = $('#sync-badge');
     if (b) {
-      const cid = clientId();
-      b.hidden = !cid;
-      const map = { idle: ['☁️', 'Google Drive'], syncing: ['🔄', 'Sincronizando'], ok: ['☁️✓', 'Sincronizado'], error: ['⚠️', 'Error'], offline: ['☁️✕', 'Sin conexión'], login: ['☁️!', 'Entrar'] };
-      const [ico, title] = map[s] || map.idle;
-      b.textContent = local.get('connected', false) ? ico : '☁️';
-      b.title = title; b.classList.toggle('spin', s === 'syncing');
+      b.hidden = !clientId();
+      const conn = local.get('connected', false);
+      const map = { idle: 'Google Drive', syncing: 'Sincronizando…', ok: 'Guardado en Drive', error: 'Error al sincronizar', offline: 'Sin conexión', login: 'Toca para volver a entrar' };
+      b.dataset.state = conn ? s : 'off';
+      b.title = conn ? map[s] : 'Conectar con Google Drive';
+      b.setAttribute('aria-label', b.title);
     }
     const ds = $('#drive-status'); if (ds) ds.textContent = state().label;
   }
@@ -856,7 +930,7 @@ async function toggleWake() {
   } catch { toast('No se pudo mantener la pantalla encendida'); }
   updateWakeBtn();
 }
-function updateWakeBtn() { const b = $('#b-wake'); if (b) b.classList.toggle('fav-on', !!S.wakeLock); }
+function updateWakeBtn() { const b = $('#b-wake'); if (b) { b.classList.toggle('on', !!S.wakeLock); b.setAttribute('aria-pressed', !!S.wakeLock); } }
 
 // ---------- Visor de páginas ----------
 function openViewer(src) {

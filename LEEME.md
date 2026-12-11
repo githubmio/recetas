@@ -6,7 +6,7 @@ App de recetas para el móvil (web app instalable). Funciona sin conexión y se 
 
 1. Entra en <https://github.com> (crea una cuenta si no tienes).
 2. Pulsa **New repository**. Nombre: `recetario`. Márcalo como **Public**. Pulsa **Create repository**.
-3. En el repositorio nuevo, pulsa **uploading an existing file**. Arrastra **todo el contenido** de esta carpeta: los archivos (incluido `config.js`) y las carpetas `data`, `icons` e `img`. No arrastres la carpeta `recetario` entera. Pulsa **Commit changes**.
+3. En el repositorio nuevo, pulsa **uploading an existing file**. Arrastra **todo el contenido** de esta carpeta: los archivos (incluido `config.js`) y las carpetas `data`, `fonts`, `icons` e `img`. No arrastres la carpeta `recetario` entera. Pulsa **Commit changes**.
 4. Ve a **Settings → Pages**. En *Branch* elige `main` y la carpeta `/ (root)`, y pulsa **Save**.
 5. En 1-2 minutos la app estará en `https://TU-USUARIO.github.io/recetario/`.
 

@@ -1,9 +1,10 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "fecha": "11/12/2026",
   "notas": [
-    "Sincronización con Google Drive: tus cambios se guardan en la carpeta «Datos app Recetas».",
-    "Puedes cambiar el nombre de la carpeta de Drive en «Más».",
-    "Si usas la app en varios móviles, los cambios se juntan entre ellos."
+    "Diseño nuevo inspirado en la loza de Sargadelos: blanco y azul cobalto.",
+    "Las recetas sin foto se muestran en un plato de loza dibujado.",
+    "Favoritas en grande al principio, ingredientes para ir tachando y pasos numerados.",
+    "Sincronización con Google Drive en la carpeta «Datos app Recetas»."
   ]
 }

@@ -5,7 +5,8 @@
 const SHELL = 'recetario-app';
 const IMAGES = 'recetario-img';
 const SHELL_FILES = ['./', 'index.html', 'styles.css', 'config.js', 'app.js', 'manifest.webmanifest', 'version.json',
-  'data/recetas.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+  'data/recetas.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'fonts/bricolage.woff2', 'fonts/figtree.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
@@ -58,7 +59,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.endsWith('version.json') && url.search) return; // comprobación de versión: siempre red
-    if (/\.(jpe?g|png|webp|gif|svg)$/i.test(url.pathname)) { e.respondWith(cacheFirst(req)); return; }
+    if (/\.(jpe?g|png|webp|gif|svg|woff2)$/i.test(url.pathname)) { e.respondWith(cacheFirst(req)); return; }
     const scope = new URL(self.registration.scope);
     let key = url.pathname.slice(scope.pathname.length) || 'index.html';
     if (req.mode === 'navigate') key = 'index.html';

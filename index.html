@@ -5,21 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mi Recetario</title>
   <meta name="description" content="Mi recetario personal: recetas, vídeos y webs de cocina.">
-  <meta name="theme-color" content="#B5482F">
+  <meta name="theme-color" content="#F5F7FC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1531" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Recetario">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-view="recetas">
   <header class="topbar">
-    <div class="brand"><img src="icons/icon-192.png" alt="" class="brand-icon"><span>Mi Recetario</span></div>
-    <div class="row" style="gap:6px;flex-wrap:nowrap">
-      <button id="sync-badge" class="version-badge sync-badge" title="Google Drive" hidden>☁️</button>
+    <a class="brand" href="#/recetas"><img src="icons/icon-192.png" alt="" class="brand-icon"><span>Mi Recetario</span></a>
+    <div class="topbar-end">
+      <button id="sync-badge" class="sync-badge" data-state="off" title="Google Drive" aria-label="Google Drive" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-8 6 6 0 0 0-11.6 1.5A3.3 3.3 0 0 0 7 18.5z"/><path class="tick" d="m9.5 13.5 2 2 3.5-3.8"/></svg>
+      </button>
       <span id="version-badge" class="version-badge" title="Versión de la app">v…</span>
     </div>
   </header>
@@ -27,17 +31,19 @@
   <main id="view" tabindex="-1"></main>
 
   <nav class="tabbar" aria-label="Secciones">
-    <a href="#/recetas" data-tab="recetas"><span class="ico">📖</span><span>Recetas</span></a>
-    <a href="#/videos" data-tab="videos"><span class="ico">▶️</span><span>Vídeos</span></a>
-    <a href="#/webs" data-tab="webs"><span class="ico">🔎</span><span>Webs</span></a>
-    <a href="#/ajustes" data-tab="ajustes"><span class="ico">⚙️</span><span>Más</span></a>
+    <a href="#/recetas" data-tab="recetas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg><span>Recetas</span></a>
+    <a href="#/videos" data-tab="videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9.2 5 2.8-5 2.8z"/></svg><span>Vídeos</span></a>
+    <a href="#/webs" data-tab="webs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.7 2.6 4 5.8 4 9.5s-1.3 6.9-4 9.5c-2.7-2.6-4-5.8-4-9.5s1.3-6.9 4-9.5z"/></svg><span>Webs</span></a>
+    <a href="#/ajustes" data-tab="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Más</span></a>
   </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="viewer" class="viewer" hidden>
-    <button class="viewer-close" aria-label="Cerrar">✕</button>
-    <div class="viewer-scroll"><img alt="Receta original"></div>
-    <p class="viewer-hint">Toca la imagen para ampliar</p>
+    <button class="viewer-close" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="viewer-scroll"><img alt="Hoja original de la receta"></div>
+    <p class="viewer-hint">Toca la hoja para ampliarla</p>
   </div>
 
   <script src="config.js"></script>
