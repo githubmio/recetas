@@ -59,7 +59,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (url.pathname.endsWith('version.json') && url.search) return; // comprobación de versión: siempre red
-    if (/\.(jpe?g|png|webp|gif|svg|woff2)$/i.test(url.pathname)) { e.respondWith(cacheFirst(req)); return; }
+    if (/\.(jpe?g|png|webp|gif|svg|woff2)$/i.test(url.pathname) || url.pathname.includes('/vendor/')) { e.respondWith(cacheFirst(req)); return; }
     const scope = new URL(self.registration.scope);
     let key = url.pathname.slice(scope.pathname.length) || 'index.html';
     if (req.mode === 'navigate') key = 'index.html';

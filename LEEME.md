@@ -6,7 +6,7 @@ App de recetas para el móvil (web app instalable). Funciona sin conexión y se 
 
 1. Entra en <https://github.com> (crea una cuenta si no tienes).
 2. Pulsa **New repository**. Nombre: `recetario`. Márcalo como **Public**. Pulsa **Create repository**.
-3. En el repositorio nuevo, pulsa **uploading an existing file**. Arrastra **todo el contenido** de esta carpeta: los archivos (incluido `config.js`) y las carpetas `data`, `fonts`, `icons` e `img`. No arrastres la carpeta `recetario` entera. Pulsa **Commit changes**.
+3. En el repositorio nuevo, pulsa **uploading an existing file**. Arrastra **todo el contenido** de esta carpeta: los archivos (incluido `config.js`) y las carpetas `data`, `fonts`, `icons`, `img` y `vendor`. No arrastres la carpeta `recetario` entera. Pulsa **Commit changes**.
 4. Ve a **Settings → Pages**. En *Branch* elige `main` y la carpeta `/ (root)`, y pulsa **Save**.
 5. En 1-2 minutos la app estará en `https://TU-USUARIO.github.io/recetario/`.
 
@@ -52,7 +52,8 @@ A partir de ahí:
 
 - La app sincroniza sola: al abrirla, al volver a ella y unos segundos después de cada cambio.
 - Arriba verás ☁️✓ cuando esté todo guardado. Si aparece ☁️!, tócalo para volver a entrar (Google pide entrar de nuevo cada cierto tiempo).
-- En la carpeta de Drive se guardan `recetario-datos.json` (tus cambios) y las fotos (`foto-….jpg`). No hace falta tocarlos.
+- En la carpeta de Drive se guarda `recetario-datos.json` con tus cambios. No hace falta tocarlo.
+- Las fotos que subas se copian en la subcarpeta **«Fotos de recetas»** con el nombre de la receta, por ejemplo `Tortilla de patatas - hoja 1.jpg` o `Tortilla de patatas.jpg` para la foto del plato. Si borras una foto o una receta en la app, también se borra de Drive.
 - **Cambiar la carpeta:** en **Más → Google Drive**, escribe otro nombre y pulsa **Cambiar carpeta**.
   - Si ya existe una carpeta con ese nombre, se usa esa.
   - Si no existe, la app pregunta si quieres **renombrar** la carpeta actual o **crear una nueva**.
@@ -82,3 +83,12 @@ A partir de ahí:
   "pages": ["img/paginas/tortilla-1.jpg"]
 }
 ```
+
+## Recetas con foto
+
+En **Recetas → Nueva receta**, toca **Hacer foto o elegir de la galería** y haz una foto a la hoja, la libreta o el libro. Puedes poner varias fotos.
+
+- Si solo quieres guardar la foto, escribe el nombre y pulsa **Guardar receta**. La foto saldrá en la receta y en la lista.
+- Si quieres el texto, pulsa **Leer el texto de las fotos**. La app rellena el nombre, los ingredientes y los pasos para que los repases. Funciona en el propio móvil, sin IA y sin enviar la foto a ningún sitio. Va bien con letra impresa; con letra a mano casi no acierta. La primera vez descarga unos 6 MB; después funciona sin internet.
+
+La carpeta `vendor/tesseract` contiene el lector de texto (Tesseract.js, licencia Apache 2.0).

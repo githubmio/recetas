@@ -141,13 +141,14 @@ function setPhotoURL(id, blob) {
   const old = S.photoURL.get(id); if (old) URL.revokeObjectURL(old);
   if (blob) S.photoURL.set(id, URL.createObjectURL(blob)); else S.photoURL.delete(id);
 }
-async function savePhoto(id, blob) {
+async function savePhoto(id, blob, name, page = false) {
   await idb.put('photos', blob, id); setPhotoURL(id, blob);
-  S.doc.photos[id] = { id, t: now() }; await saveDoc();
+  S.doc.photos[id] = { id, t: now(), ...(name ? { name } : {}), ...(page ? { page: true } : {}) }; await saveDoc();
 }
 async function deletePhoto(id) {
+  const old = S.doc.photos[id];
   await idb.del('photos', id); setPhotoURL(id, null);
-  S.doc.photos[id] = { id, del: true, t: now() }; await saveDoc();
+  S.doc.photos[id] = { id, del: true, t: now(), ...(old?.name ? { name: old.name } : {}) }; await saveDoc();
 }
 function resizeImage(file, max) {
   return new Promise((res, rej) => {
@@ -213,7 +214,7 @@ function plateSVG(seed, emoji, cls = '') {
   </svg>`;
 }
 function photoHTML(r, big = false) {
-  const src = S.photoURL.get(r.id) || r.photo;
+  const src = S.photoURL.get(r.id) || r.photo || (r.userPages || []).map((p) => S.photoURL.get(p)).find(Boolean);
   if (src) return `<img src="${esc(src)}" alt="" loading="lazy">`;
   return `<div class="ph${big ? ' big' : ''}">${plateSVG(r.id, r.emoji || '🍽️')}</div>`;
 }
@@ -326,9 +327,9 @@ function renderDetail(id) {
         <ol class="steps">${r.steps.map((s, i) => `<li><span class="num">${i + 1}</span><p>${esc(s)}</p></li>`).join('')}</ol>` : ''}
       ${r.tips ? `<aside class="tip"><b>Truco</b><p>${esc(r.tips)}</p></aside>` : ''}
       ${r.source ? `<a class="source" href="${esc(r.source)}" target="_blank" rel="noopener">${ico('external')}Ver la receta en la web de origen</a>` : ''}
-      ${(r.pages || []).length ? `
-        <div class="block-head"><h2>La hoja original</h2></div>
-        <div class="papers">${r.pages.map((p, i) => `<button data-src="${esc(p)}" aria-label="Ver página ${i + 1} de la receta original" style="--tilt:${i % 2 ? 2.2 : -2.4}deg"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      ${pagesOf(r).length ? `
+        <div class="block-head"><h2>${(r.userPages || []).length && !(r.pages || []).length ? 'Fotos de la receta' : 'La hoja original'}</h2></div>
+        <div class="papers">${pagesOf(r).map((p, i) => `<button data-src="${esc(p)}" aria-label="Ver página ${i + 1} de la receta original" style="--tilt:${i % 2 ? 2.2 : -2.4}deg"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </article>`;
   $('#b-fav').onclick = async () => {
     const v = !isFav(r); await setFlag('favs', r.id, v);
@@ -338,7 +339,7 @@ function renderDetail(id) {
   $('#b-photo').onclick = () => $('#f-photo').click();
   $('#f-photo').onchange = async (e) => {
     const file = e.target.files[0]; if (!file) return;
-    try { await savePhoto(r.id, await resizeImage(file, 1100)); toast('Foto guardada'); again(); }
+    try { await savePhoto(r.id, await resizeImage(file, 1100), uniquePhotoName(cleanName(r.title), r.id)); toast('Foto guardada'); again(); }
     catch { toast('No se pudo leer la imagen. Prueba con otra foto.'); }
   };
   const un = $('#b-unphoto');
@@ -349,7 +350,10 @@ function renderDetail(id) {
     if (!confirm(`¿Borrar «${r.title}»?`)) return;
     const isBase = S.base.some((b) => b.id === r.id);
     if (isBase) { if (S.doc.recipes[r.id]) S.doc.recipes[r.id] = { id: r.id, del: true, t: now() }; await setFlag('hidden', r.id, true); }
-    else await removeItem('recipes', r.id);
+    else {
+      for (const pid of [...(r.userPages || []), r.id]) if (S.doc.photos[pid] && !S.doc.photos[pid].del) await deletePhoto(pid);
+      await removeItem('recipes', r.id);
+    }
     toast(isBase ? 'Receta borrada. Puedes recuperarla en «Más».' : 'Receta borrada');
     location.hash = '#/recetas';
   };
@@ -359,16 +363,91 @@ function renderDetail(id) {
   $$('.papers button').forEach((b) => b.addEventListener('click', () => openViewer(b.dataset.src)));
 }
 
+// ---------- Nombres de fotos (para que en Drive se entiendan) ----------
+function cleanName(s) { return String(s || 'Receta').replace(/[\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Receta'; }
+function uniquePhotoName(base, id) {
+  const used = new Set(Object.values(S.doc.photos).filter((p) => !p.del && p.id !== id && p.name).map((p) => p.name.toLowerCase()));
+  let name = `${base}.jpg`, n = 2;
+  while (used.has(name.toLowerCase())) name = `${base} (${n++}).jpg`;
+  return name;
+}
+const pagesOf = (r) => [...(r.pages || []), ...(r.userPages || []).map((pid) => S.photoURL.get(pid)).filter(Boolean)];
+
+// ---------- Lector de texto (sin internet, en el propio móvil) ----------
+let ocrWorker = null;
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+async function getOCR(onProgress) {
+  if (!window.Tesseract) await loadScript('vendor/tesseract/tesseract.min.js');
+  if (!ocrWorker) {
+    const abs = (p) => new URL(p, location.href).href;
+    ocrWorker = await Tesseract.createWorker('spa', 1, {
+      workerPath: abs('vendor/tesseract/worker.min.js'),
+      corePath: abs('vendor/tesseract/'),
+      langPath: abs('vendor/tesseract'),
+      logger: (m) => onProgress && onProgress(m),
+    });
+  }
+  return ocrWorker;
+}
+function parseRecipeText(text) {
+  const tidy = (l) => l
+    .replace(/[|¦]/g, ' ')
+    .replace(/^[^\p{L}\p{N}¿¡(]+/u, '')            // basura al principio (viñetas, iconos)
+    .replace(/^(?:(?:\p{Ll}{1,2}|\p{Lu})\s+)+(?=[\p{Lu}\d])/u, '') // letras sueltas de un icono antes del texto
+    .replace(/([.?!):])\s+\p{L}{1,2}$/u, '$1')        // letra suelta tras el final de la frase
+    .replace(/\s+[^\p{L}\p{N}.)!?]{1,3}$/u, '')         // basura al final
+    .replace(/\s+/g, ' ').trim();
+  const raw = text.split('\n').map(tidy).filter((l) => l.length > 1 && /\p{L}{2}/u.test(l));
+  const isIng = (l) => /^ingredientes?\b/i.test(l);
+  const isSteps = (l) => [l, l.replace(/^\S{1,2}\s+/, '')].some((x) => /^(preparaci[oó]n|elaboraci[oó]n|pasos|instrucciones|modo de (preparaci[oó]n|hacerlo)|proceso|¿?c[oó]mo (se hace|hacer|lo preparo|preparar))/i.test(x));
+  const cutTail = (l) => l.replace(/\s+\p{L}{1,2}:?$/u, '').trim(); // ruido de iconos al final de la línea
+  let title = '', extra = '';
+  const ing = [], steps = [];
+  let mode = 'head';
+  for (const l of raw) {
+    if (isIng(l)) { mode = 'ing'; const rest = l.replace(/^ingredientes?\s*[:.]?\s*/i, ''); if (rest && !/^(para\s)?\d+\s*(personas|raciones)/i.test(rest)) ing.push(rest); else if (rest) extra = cutTail(rest); continue; }
+    if (isSteps(l)) { mode = 'steps'; continue; }
+    if (mode === 'head') { if (!title) title = l; else steps.push(l); }
+    else if (mode === 'ing') ing.push(cutTail(l));
+    else steps.push(l);
+  }
+  // Juntar líneas cortadas: un paso nuevo empieza por número o la línea anterior acaba en punto.
+  const joined = [];
+  for (const l of steps) {
+    const numbered = /^\d+\s*[.)\-–:]/.test(l);
+    const prev = joined[joined.length - 1];
+    if (prev && !numbered && !/[.!?:]$/.test(prev)) joined[joined.length - 1] = prev + ' ' + l;
+    else joined.push(l.replace(/^\d+\s*[.)\-–:]+\s*/, ''));
+  }
+  const pretty = (t) => (t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t);
+  return { title: pretty(title.replace(/[:.]$/, '')), ingredients: ing, steps: joined, serves: extra };
+}
+
 function renderForm(id) {
   setTab('recetas');
   const r = id ? getRecipe(id) : null;
   if (id && !r) { location.hash = '#/recetas'; return; }
   const cats = categories();
   const back = r ? '#/receta/' + encodeURIComponent(r.id) : '#/recetas';
+  // Fotos de la hoja: las ya guardadas (pid) y las nuevas (blob).
+  const pages = (r?.userPages || []).filter((pid) => S.photoURL.has(pid)).map((pid) => ({ pid, url: S.photoURL.get(pid) }));
+  const removed = [];
   view().innerHTML = `
     <div class="page-pad">
       <a class="back-link" href="${back}">${ico('back')}${r ? 'Volver a la receta' : 'Recetas'}</a>
       <h1 class="page-title">${r ? 'Editar receta' : 'Nueva receta'}</h1>
+      <section class="scan">
+        <h2>Fotos de la receta</h2>
+        <p class="note">Haz una foto a la hoja, la libreta o el libro. Se guarda con la receta y, si tienes Drive conectado, también en tu carpeta de Drive.</p>
+        <div class="scan-pages" id="scan-pages"></div>
+        <input type="file" id="f-pages" accept="image/*" multiple hidden>
+        <div class="scan-ocr" id="ocr-box" hidden>
+          <button type="button" class="pill-btn" id="b-ocr">${ico('search')}Leer el texto de las fotos</button>
+          <p class="note" id="ocr-status">Rellena los campos con el texto de la foto para que solo tengas que repasarlo. Funciona bien con letra impresa; con letra a mano, poco.</p>
+        </div>
+      </section>
       <form id="form" class="form" autocomplete="off">
         <label class="field"><span>Nombre</span><input type="text" name="title" required value="${esc(r?.title)}" placeholder="Tortilla de patatas"></label>
         <label class="field"><span>Categoría</span>
@@ -379,32 +458,100 @@ function renderForm(id) {
           <label class="field"><span>Raciones</span><input type="text" name="serves" value="${esc(r?.serves || '')}" placeholder="4 personas"></label>
           <label class="field"><span>Tiempo</span><input type="text" name="time" value="${esc(r?.time || '')}" placeholder="30 min"></label>
         </div>
-        <label class="field"><span>Ingredientes</span><small>Uno por línea</small><textarea name="ingredients" placeholder="4 huevos&#10;500 g de patatas">${esc((r?.ingredients || []).join('\n'))}</textarea></label>
+        <label class="field"><span>Ingredientes</span><small>Uno por línea. Puedes dejarlo vacío si la receta está en la foto.</small><textarea name="ingredients" placeholder="4 huevos&#10;500 g de patatas">${esc((r?.ingredients || []).join('\n'))}</textarea></label>
         <label class="field"><span>Pasos</span><small>Uno por línea, en orden</small><textarea name="steps" class="tall" placeholder="Pela y corta las patatas.&#10;Fríelas a fuego medio.">${esc((r?.steps || []).join('\n'))}</textarea></label>
         <label class="field"><span>Truco o nota</span><input type="text" name="tips" value="${esc(r?.tips || '')}"></label>
         <label class="field"><span>Enlace de origen</span><input type="url" name="source" value="${esc(r?.source || '')}" placeholder="https://…"></label>
-        ${r ? '' : `<label class="field"><span>Foto del plato</span><input type="file" name="photo" accept="image/*"></label>`}
+        ${r ? '' : `<label class="field"><span>Foto del plato</span><small>La que se ve en la lista de recetas</small><input type="file" name="photo" accept="image/*"></label>`}
         <div class="form-actions"><a class="pill-btn" href="${back}">Cancelar</a><button class="pill-btn solid" type="submit">${r ? 'Guardar cambios' : 'Guardar receta'}</button></div>
       </form>
     </div>`;
+
+  const drawPages = () => {
+    $('#scan-pages').innerHTML = pages.map((p, i) => `
+      <div class="scan-page" style="--tilt:${i % 2 ? 1.8 : -2}deg">
+        <img src="${esc(p.url)}" alt="Foto ${i + 1} de la receta">
+        <button type="button" class="scan-del" data-i="${i}" aria-label="Quitar la foto ${i + 1}">${ico('trash')}</button>
+      </div>`).join('') + `
+      <label class="scan-add" for="f-pages">${ico('camera')}<span>${pages.length ? 'Añadir otra foto' : 'Hacer foto o elegir de la galería'}</span></label>`;
+    $('#ocr-box').hidden = !pages.length;
+  };
+  drawPages();
+  $('#f-pages').onchange = async (e) => {
+    for (const file of e.target.files) {
+      try { const blob = await resizeImage(file, 1800); pages.push({ blob, url: URL.createObjectURL(blob) }); }
+      catch { toast('Una de las fotos no se pudo leer'); }
+    }
+    e.target.value = ''; drawPages();
+  };
+  $('#scan-pages').addEventListener('click', (e) => {
+    const b = e.target.closest('.scan-del'); if (!b) return;
+    const [p] = pages.splice(Number(b.dataset.i), 1);
+    if (p.pid) removed.push(p.pid); else URL.revokeObjectURL(p.url);
+    drawPages();
+  });
+  $('#b-ocr').onclick = async () => {
+    const st = $('#ocr-status'), btn = $('#b-ocr'); const form = $('#form').elements;
+    btn.disabled = true;
+    try {
+      let current = 0;
+      st.textContent = 'Preparando el lector (la primera vez tarda un poco)…';
+      const w = await getOCR((m) => {
+        if (m.status === 'recognizing text') st.textContent = `Leyendo la foto ${current + 1} de ${pages.length}… ${Math.round(m.progress * 100)} %`;
+      });
+      let text = '';
+      for (current = 0; current < pages.length; current++) {
+        const p = pages[current];
+        const blob = p.blob || (await idb.get('photos', p.pid));
+        const { data } = await w.recognize(blob);
+        text += '\n' + data.text;
+      }
+      const parsed = parseRecipeText(text);
+      if (!parsed.ingredients.length && !parsed.steps.length && !parsed.title) { st.textContent = 'No se ha podido leer texto en las fotos. Escribe la receta a mano o guárdala solo con la foto.'; return; }
+      const filled = form.ingredients.value.trim() || form.steps.value.trim();
+      if (filled && !confirm('¿Sustituir los ingredientes y pasos que ya hay por el texto leído?')) { st.textContent = 'No se ha cambiado nada.'; return; }
+      if (!form.title.value.trim() && parsed.title) form.title.value = parsed.title;
+      if (!form.serves.value.trim() && parsed.serves) form.serves.value = parsed.serves;
+      form.ingredients.value = parsed.ingredients.join('\n');
+      form.steps.value = parsed.steps.join('\n');
+      st.textContent = 'Listo. Repasa el texto: puede haber letras mal leídas.';
+      form.title.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (err) {
+      console.warn(err);
+      st.textContent = 'No se pudo leer el texto. Comprueba que tienes conexión la primera vez que usas el lector.';
+    } finally { btn.disabled = false; }
+  };
+
   $('#form').onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
+    const id2 = r?.id || uid();
+    const title = f.get('title').trim();
+    if (!title) return;
+    // Guardar las fotos nuevas de la hoja.
+    const keep = [];
+    let n = 0;
+    for (const p of pages) {
+      n++;
+      if (p.pid) { keep.push(p.pid); continue; }
+      const pid = `${id2}~p${Date.now().toString(36)}${n}`;
+      await savePhoto(pid, p.blob, uniquePhotoName(`${cleanName(title)} - hoja ${n}`, pid), true);
+      keep.push(pid);
+    }
+    for (const pid of removed) await deletePhoto(pid, true);
     const data = {
-      id: r?.id || uid(),
-      title: f.get('title').trim(), cat: f.get('cat').trim() || 'Otras',
+      id: id2, title, cat: f.get('cat').trim() || 'Otras',
       serves: f.get('serves').trim(), time: f.get('time').trim(), tips: f.get('tips').trim(), source: f.get('source').trim(),
       ingredients: lines(f.get('ingredients')), steps: lines(f.get('steps')),
-      emoji: r?.emoji || '🍽️', kind: r?.kind || 'receta', pages: r?.pages || [], photo: r?.photo || null, fav: r?.fav || false,
+      emoji: r?.emoji || '🍽️', kind: r?.kind || 'receta', pages: r?.pages || [], userPages: keep, photo: r?.photo || null, fav: r?.fav || false,
     };
-    if (!data.title) return;
     await putItem('recipes', data);
     const file = f.get('photo');
     if (file && file.size) {
-      try { await savePhoto(data.id, await resizeImage(file, 1100)); } catch { toast('La receta se guardó, pero la foto no. Prueba a añadirla de nuevo.'); }
+      try { await savePhoto(id2, await resizeImage(file, 1100), uniquePhotoName(cleanName(title), id2)); } catch { toast('La receta se guardó, pero la foto del plato no. Prueba a añadirla de nuevo.'); }
     }
     toast(r ? 'Cambios guardados' : 'Receta guardada');
-    location.hash = '#/receta/' + encodeURIComponent(data.id);
+    location.hash = '#/receta/' + encodeURIComponent(id2);
   };
 }
 
@@ -674,6 +821,7 @@ const Sync = (() => {
   const API = 'https://www.googleapis.com/drive/v3';
   const UP = 'https://www.googleapis.com/upload/drive/v3';
   const DATA_FILE = 'recetario-datos.json';
+  const PHOTOS_FOLDER = 'Fotos de recetas';
   const FOLDER_MIME = 'application/vnd.google-apps.folder';
   let tokenClient = null, gisPromise = null, running = null, timer = null, again = false;
   let status = 'idle'; // idle | syncing | ok | error | offline | login
@@ -786,6 +934,21 @@ const Sync = (() => {
   const download = (id) => api(`${API}/files/${id}?alt=media`);
   const photoName = (id) => `foto-${id.replace(/[^\w-]/g, '_')}.jpg`;
 
+  async function ensureSubfolder(parent, name) {
+    const key = 'sub:' + parent;
+    const cached = local.get(key, null);
+    if (cached && await folderExists(cached)) return cached;
+    const q = `name='${qstr(name)}' and mimeType='${FOLDER_MIME}' and '${parent}' in parents and trashed=false`;
+    const r = await api(`${API}/files?q=${encodeURIComponent(q)}&fields=files(id)&pageSize=1`);
+    let id = (await r.json()).files?.[0]?.id;
+    if (!id) {
+      const c = await api(`${API}/files?fields=id`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parent] }) });
+      id = (await c.json()).id;
+    }
+    local.set(key, id);
+    return id;
+  }
+
   async function doSync() {
     const fid = await ensureFolder();
     const files = await listFolder(fid);
@@ -794,21 +957,30 @@ const Sync = (() => {
     const before = S.doc;
     const merged = mergeDocs(before, remote);
 
-    // Fotos: bajar las que son más nuevas en Drive, subir las más nuevas del teléfono, borrar las borradas.
+    // Fotos: las de recetas nuevas van a la subcarpeta «Fotos de recetas» con un nombre legible.
+    const needSub = Object.values(merged.photos).some((p) => p.name);
+    const sub = needSub ? await ensureSubfolder(fid, PHOTOS_FOLDER) : null;
+    const subFiles = sub ? await listFolder(sub) : {};
+    const where = (p, id) => {
+      const name = p.name || photoName(id);
+      return { name, fileId: subFiles[name] || files[name], parent: p.name ? sub : fid };
+    };
     for (const [id, p] of Object.entries(merged.photos)) {
-      const mine = before.photos[id], name = photoName(id);
+      const mine = before.photos[id];
+      const loc = where(p, id);
       if (p.del) {
         if (await idb.get('photos', id)) { await idb.del('photos', id); setPhotoURL(id, null); }
-        if (files[name]) await api(`${API}/files/${files[name]}`, { method: 'DELETE' }).catch(() => {});
+        if (loc.fileId) await api(`${API}/files/${loc.fileId}`, { method: 'DELETE' }).catch(() => {});
         continue;
       }
       const haveLocal = !!(await idb.get('photos', id));
       const remoteNewer = !mine || mine.del || (p.t > (mine.t || 0)) || !haveLocal;
-      if (remoteNewer && files[name]) {
-        const blob = await (await download(files[name])).blob();
+      if (remoteNewer && loc.fileId) {
+        const blob = await (await download(loc.fileId)).blob();
         await idb.put('photos', blob, id); setPhotoURL(id, blob);
-      } else if (haveLocal && (!files[name] || (remote?.photos?.[id]?.t || 0) < p.t)) {
-        files[name] = await upload(fid, name, await idb.get('photos', id), files[name]);
+      } else if (haveLocal && (!loc.fileId || (remote?.photos?.[id]?.t || 0) < p.t)) {
+        const newId = await upload(loc.parent, loc.name, await idb.get('photos', id), loc.fileId);
+        (p.name ? subFiles : files)[loc.name] = newId;
       }
     }
 

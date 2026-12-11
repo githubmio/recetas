@@ -395,3 +395,30 @@ body[data-view="detalle"] .tabbar a[data-tab="recetas"] { color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Fotos de la receta (formulario) ---------- */
+.scan { margin-top: 14px; padding: 18px; border-radius: 24px; background: var(--porcelana); }
+.scan h2 { font-size: 21px; font-weight: 700; font-stretch: 90%; margin-bottom: 6px; }
+.scan-pages { display: flex; gap: 16px; overflow-x: auto; margin: 16px -18px 0; padding: 8px 18px 12px; scrollbar-width: none; }
+.scan-pages::-webkit-scrollbar { display: none; }
+.scan-page { position: relative; flex: none; padding: 5px; background: #fff; border-radius: 4px; box-shadow: 0 6px 16px rgba(19, 26, 59, .16); transform: rotate(var(--tilt)); }
+.scan-page img { width: 104px; height: 140px; object-fit: cover; object-position: top; }
+.scan-del {
+  position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%; border: 0;
+  background: var(--tinta); color: var(--loza); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(19, 26, 59, .3);
+}
+.scan-del .i { width: 16px; height: 16px; }
+.scan-add {
+  flex: none; width: 116px; min-height: 152px; border-radius: 14px; border: 2px dashed var(--cobalto); color: var(--cobalto);
+  display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 10px;
+  font-weight: 650; font-size: 13.5px; line-height: 1.25; cursor: pointer; background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+.scan-pages:not(:has(.scan-page)) .scan-add { width: 100%; min-height: 118px; grid-auto-flow: column; gap: 12px; font-size: 15.5px; }
+.scan-add .i { width: 28px; height: 28px; }
+.scan-ocr { margin-top: 4px; display: grid; gap: 8px; justify-items: start; }
+.scan-ocr .note { margin: 0; }
+.pill-btn:disabled { opacity: .55; }
+input[type=file]::file-selector-button {
+  font: inherit; font-weight: 650; margin-right: 10px; padding: 9px 16px; border-radius: 999px;
+  border: 1.5px solid var(--linea); background: var(--surface); color: var(--cobalto); cursor: pointer;
+}
