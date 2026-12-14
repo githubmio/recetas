@@ -965,11 +965,12 @@ const Sync = (() => {
       const name = p.name || photoName(id);
       return { name, fileId: subFiles[name] || files[name], parent: p.name ? sub : fid };
     };
+    let photosChanged = false;
     for (const [id, p] of Object.entries(merged.photos)) {
       const mine = before.photos[id];
       const loc = where(p, id);
       if (p.del) {
-        if (await idb.get('photos', id)) { await idb.del('photos', id); setPhotoURL(id, null); }
+        if (await idb.get('photos', id)) { await idb.del('photos', id); setPhotoURL(id, null); photosChanged = true; }
         if (loc.fileId) await api(`${API}/files/${loc.fileId}`, { method: 'DELETE' }).catch(() => {});
         continue;
       }
@@ -977,7 +978,7 @@ const Sync = (() => {
       const remoteNewer = !mine || mine.del || (p.t > (mine.t || 0)) || !haveLocal;
       if (remoteNewer && loc.fileId) {
         const blob = await (await download(loc.fileId)).blob();
-        await idb.put('photos', blob, id); setPhotoURL(id, blob);
+        await idb.put('photos', blob, id); setPhotoURL(id, blob); photosChanged = true;
       } else if (haveLocal && (!loc.fileId || (remote?.photos?.[id]?.t || 0) < p.t)) {
         const newId = await upload(loc.parent, loc.name, await idb.get('photos', id), loc.fileId);
         (p.name ? subFiles : files)[loc.name] = newId;
@@ -992,7 +993,7 @@ const Sync = (() => {
       await upload(fid, DATA_FILE, blob, files[DATA_FILE]);
     }
     local.set('lastSync', now());
-    return changedLocal;
+    return changedLocal || photosChanged;
   }
 
   async function run({ interactive = false } = {}) {
@@ -1190,6 +1191,8 @@ async function init() {
   setTimeout(() => checkForUpdate(false), 3000);
   setInterval(() => checkForUpdate(false), 30 * 60 * 1000);
   window.addEventListener('online', () => Sync.run());
+  // Con la app abierta (por ejemplo en el ordenador), mira en Drive cada 2 minutos si hay cambios de otro móvil.
+  setInterval(() => { if (document.visibilityState === 'visible') Sync.run(); }, 2 * 60 * 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       if (Date.now() - local.get('lastCheck', 0) > 5 * 60 * 1000) checkForUpdate(false);

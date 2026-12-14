@@ -1,9 +1,8 @@
 {
-  "version": "1.3.0",
-  "fecha": "11/12/2026",
+  "version": "1.3.1",
+  "fecha": "14/12/2026",
   "notas": [
-    "Recetas con foto: al crear o editar una receta puedes añadir fotos de la hoja, la libreta o el libro.",
-    "La app puede leer el texto de las fotos y rellenar ingredientes y pasos (mejor con letra impresa).",
-    "Las fotos se copian a tu Drive, en la subcarpeta «Fotos de recetas», con el nombre de la receta."
+    "Las fotos que añades en un móvil aparecen en los demás sin tener que recargar la app.",
+    "Con la app abierta, se comprueba Drive cada 2 minutos."
   ]
 }
